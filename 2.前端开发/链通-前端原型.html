@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>链通 LinkPass — 非标工业品智能匹配平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 商务三色体系：蓝（#0369A1 系）· 白（#FFFFFF）· 灰（Slate 系）— 依据 ui-ux-pro-max 设计系统建议 "Professional navy + blue CTA" */
+  --paper:#F8FAFC; --panel:#FFFFFF;
+  --ink:#0F172A; --ink2:#334155; --ink3:#64748B;
+  --line:#E2E8F0; --line2:#C7D2DE;
+  --blue:#0369A1; --blue-deep:#0E2F52; --blue-wash:#E8F1F8; --blue-ink:#075985;
+  --sky:#7DD3FC;
+  --ok:#1D8A5B; --ok-wash:#E4F4EC;
+  --warn:#B07608; --warn-wash:#FBF2DC;
+  --bad:#CD4437; --bad-wash:#FBE9E7;
+  --mono:'IBM Plex Mono','Noto Sans SC',monospace;
+  --sans:'Barlow','Noto Sans SC',system-ui,sans-serif;
+  --r:4px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:14px}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;font-size:14px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+a{color:var(--blue);text-decoration:none}
+::selection{background:var(--blue);color:#fff}
+.mono{font-family:var(--mono)}
+h1,h2,h3,h4{line-height:1.3}
+
+/* ============ 顶栏 ============ */
+.topbar{position:sticky;top:0;z-index:200;height:56px;background:var(--panel);border-bottom:1px solid var(--line2);display:flex;align-items:center;padding:0 24px;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.logo-mark{width:30px;height:30px;background:var(--blue-deep);border-radius:3px;display:grid;place-items:center}
+.logo-name{font-weight:900;font-size:17px;letter-spacing:.5px}
+.logo-name small{font-family:var(--mono);font-weight:500;font-size:10px;color:var(--ink3);display:block;line-height:1;margin-top:1px;letter-spacing:1px}
+.topnav{display:flex;gap:4px;flex:1}
+.topnav button{border:0;background:none;padding:8px 14px;font-size:14px;color:var(--ink2);border-radius:var(--r);font-weight:500}
+.topnav button:hover{background:var(--paper);color:var(--ink)}
+.topnav button.on{color:var(--blue);background:var(--blue-wash);font-weight:600}
+.nav-btns{display:flex;gap:6px;flex-shrink:0}
+.nav-btns button{width:30px;height:30px;border:1px solid var(--line2);background:#fff;border-radius:4px;color:var(--ink2);font-size:14px;display:grid;place-items:center;cursor:pointer}
+.nav-btns button:hover:not(:disabled){background:var(--blue-wash);color:var(--blue-ink);border-color:var(--blue)}
+.nav-btns button:disabled{opacity:.35;cursor:not-allowed}
+.role-switch{display:flex;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;flex-shrink:0}
+.role-switch button{border:0;background:var(--panel);padding:7px 16px;font-size:13px;font-weight:600;color:var(--ink3)}
+.role-switch button.on{background:var(--blue-deep);color:#fff}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);flex-shrink:0;cursor:pointer;padding:6px 10px;border-radius:var(--r);transition:background .12s}
+.user-chip:hover{background:var(--blue-wash);color:var(--blue-ink)}
+.user-chip .avatar{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+/* ============ 布局壳 ============ */
+.shell{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:212px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;flex-shrink:0}
+.side-label{font-family:var(--mono);font-size:11px;color:var(--ink3);letter-spacing:1.5px;padding:0 10px 8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.side-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:var(--r);font-size:14px;color:var(--ink2);font-weight:500;margin-bottom:2px}
+.side-item:hover{background:var(--paper)}
+.side-item.on{background:var(--blue-wash);color:var(--blue-ink);font-weight:700;box-shadow:inset 3px 0 0 var(--blue)}
+.side-item .ico{width:18px;text-align:center;font-family:var(--mono);font-size:13px}
+.main{flex:1;padding:26px 32px 60px;min-width:0}
+.page-head{margin-bottom:22px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.page-head h2{font-size:22px;font-weight:900}
+.page-head .sub{color:var(--ink3);font-size:13px;margin-top:3px}
+.doc-no{font-family:var(--mono);font-size:12px;color:var(--ink3);letter-spacing:.5px}
+
+/* ============ 通用组件 ============ */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.panel-pad{padding:20px 22px}
+.btn{border:1px solid var(--line2);background:var(--panel);color:var(--ink);padding:8px 18px;border-radius:var(--r);font-size:14px;font-weight:600;transition:background .12s}
+.btn:hover{background:var(--paper)}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-ink)}
+.btn-light{background:#fff;border-color:#fff;color:var(--blue-deep)}
+.btn-light:hover{background:var(--blue-wash)}
+.btn-ghost{border-color:transparent;color:var(--blue)}
+.btn-sm{padding:5px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 9px;border-radius:3px;font-weight:600;line-height:1.7}
+.tag-blue{background:var(--blue-wash);color:var(--blue-ink)}
+.tag-ok{background:var(--ok-wash);color:var(--ok)}
+.tag-warn{background:var(--warn-wash);color:var(--warn)}
+.tag-bad{background:var(--bad-wash);color:var(--bad)}
+.tag-gray{background:#EDF1F5;color:var(--ink2)}
+.tol{font-family:var(--mono);font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:3px;padding:1px 7px;color:var(--ink2);white-space:nowrap}
+.cert-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-family:var(--mono);font-weight:600;border:1px solid var(--line2);border-radius:3px;padding:1px 6px;color:var(--ink2);background:#fff}
+.trust-lv{font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:.5px}
+.trust-L1{background:#EDF1F5;color:var(--ink2)}
+.trust-L2{background:var(--blue-wash);color:var(--blue-ink)}
+.trust-L3{background:linear-gradient(90deg,#0E2F52,#0369A1);color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:12px;color:var(--ink3);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line2);background:#FAFBFD;white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr:hover td{background:#FAFBFD}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field label .req{color:var(--bad)}
+.field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{width:100%;border:1px solid var(--line2);border-radius:var(--r);padding:9px 12px;background:#fff;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash)}
+.field .hint{font-size:12px;color:var(--ink3);margin-top:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.toast-wrap{position:fixed;top:70px;right:24px;z-index:999;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r);font-size:13.5px;box-shadow:0 8px 24px rgba(13,47,87,.25);animation:tin .25s ease;display:flex;gap:8px;align-items:center;max-width:360px}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.empty{border:1.5px dashed var(--line2);border-radius:var(--r);padding:36px;text-align:center;color:var(--ink3);font-size:13.5px}
+
+/* ============ 首页 ============ */
+.hero{background:var(--blue-deep);color:#fff;position:relative;overflow:hidden}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:44px 44px}
+.hero-inner{position:relative;max-width:1200px;margin:0 auto;padding:64px 32px 56px}
+.hero-cols{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero-kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:2px;color:#8FB4DE;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.hero-kicker::before{content:'';width:26px;height:1px;background:#8FB4DE}
+.hero h1{font-family:'Noto Serif SC',serif;font-size:40px;font-weight:900;line-height:1.32;letter-spacing:1.5px;text-shadow:0 2px 0 rgba(4,42,72,.55),0 5px 0 rgba(4,42,72,.28),0 16px 34px rgba(0,0,0,.4)}
+.hero h1 em{font-style:normal;background:linear-gradient(92deg,#7DD3FC,#E0F2FE);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.hero p.lead{margin:18px 0 30px;color:#B9CDE4;font-size:15.5px;max-width:34em}
+.hero-cta{display:flex;gap:14px}
+.hero-cta .btn{padding:12px 26px;font-size:15px}
+.hero-cta .btn-outline{background:transparent;border-color:#3D6491;color:#DCE8F5}
+.hero-cta .btn-outline:hover{background:rgba(255,255,255,.08)}
+.hero-stats{display:flex;gap:36px;margin-top:44px;padding-top:26px;border-top:1px solid rgba(255,255,255,.14)}
+.hstat b{font-family:var(--mono);font-size:26px;font-weight:600;display:block}
+.hstat span{font-size:12.5px;color:#8FB4DE}
+.hero-drawing{position:relative}
+.hero-drawing svg{width:100%;height:auto;display:block}
+.home-section{max-width:1200px;margin:0 auto;padding:56px 32px}
+.home-section h2{font-family:'Noto Serif SC',serif;font-size:27px;font-weight:900;margin-bottom:6px;letter-spacing:1.5px;display:flex;align-items:center;gap:12px}
+.home-section h2::before{content:'';width:8px;height:26px;border-radius:2px;background:linear-gradient(180deg,var(--blue),var(--sky));flex-shrink:0}
+.home-section .sec-sub{color:var(--ink3);margin-bottom:26px}
+.cat-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.cat-cell{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 14px;text-align:center;cursor:pointer;transition:all .18s}
+.cat-cell:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 24px rgba(3,105,161,.12)}
+.cat-cell .cico{width:46px;height:46px;margin:0 auto 10px;border-radius:8px;background:var(--blue-wash);display:grid;place-items:center;font-size:22px}
+.cat-cell b{font-size:13.5px;display:block}
+.cat-cell span{font-size:11.5px;color:var(--ink3);font-family:var(--mono)}
+.flow-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.flow-step{padding:22px 20px;border-right:1px solid var(--line);position:relative}
+.flow-step:last-child{border-right:0}
+.flow-step .fno{font-family:var(--mono);font-size:11px;color:var(--blue);font-weight:600;letter-spacing:1px}
+.flow-step b{display:block;margin:8px 0 6px;font-size:14.5px}
+.flow-step p{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tf-card{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(160deg,#F6FAFE 0%,#FFFFFF 75%);padding:20px 18px;transition:all .18s}
+.tf-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 10px 24px rgba(3,105,161,.1)}
+.tf-card b{display:block;font-size:15px;margin:12px 0 6px}
+.tf-card p{font-size:12.5px;color:var(--ink2);line-height:1.7}
+.tf-ico{width:44px;height:44px;border-radius:8px;background:var(--blue-wash);display:grid;place-items:center;font-size:18px;color:var(--blue-ink);font-weight:700}
+.tf-strip{margin-top:18px;border:1px dashed var(--line2);background:var(--paper);border-radius:var(--r);padding:12px 16px;font-size:12.5px;color:var(--ink2)}
+
+/* ============ 类目产品页 / 新产品上传 / 企业中心 ============ */
+.wide-wrap{max-width:1200px;margin:0 auto;padding:26px 32px 60px}
+.cat-hero{background:var(--blue-deep);color:#fff;border-radius:var(--r);padding:26px 30px;margin-bottom:22px;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.cat-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:36px 36px}
+.cat-hero>div{position:relative}
+.cat-hero h2{font-family:'Noto Serif SC',serif;font-size:26px;font-weight:900;letter-spacing:1px}
+.cat-hero .en{font-family:var(--mono);font-size:11.5px;color:#8FB4DE;letter-spacing:2px}
+.cat-hero p{color:#B9CDE4;font-size:13px;margin-top:8px;max-width:36em}
+.prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prod-card{border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden;transition:all .18s}
+.prod-card:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:0 12px 28px rgba(3,105,161,.12)}
+.prod-img{height:150px;background:linear-gradient(135deg,#E8F1F8,#F8FAFC);display:grid;place-items:center;font-size:42px;position:relative}
+.prod-img::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(3,105,161,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(3,105,161,.06) 1px,transparent 1px);background-size:22px 22px}
+.prod-img .pic-tag{position:absolute;top:10px;left:10px;z-index:1}
+.prod-body{padding:16px 18px}
+.prod-body b.pname{font-size:15px;display:block;margin-bottom:4px}
+.prod-body .psup{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.prod-params{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.prod-scenes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--ink3);margin-bottom:14px}
+.upload-box{border:1.5px dashed var(--line2);border-radius:var(--r);padding:26px;text-align:center;color:var(--ink3);font-size:13px;background:#FBFCFE;cursor:pointer;transition:border-color .12s}
+.upload-box:hover{border-color:var(--blue)}
+.ent-side .side-item{margin-bottom:4px}
+.scene-chip{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:4px 11px;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.scene-chip.on{background:var(--blue-wash);border-color:var(--blue);color:var(--blue-ink)}
+.home-foot{border-top:1px solid var(--line);padding:26px 32px;text-align:center;color:var(--ink3);font-size:12.5px;font-family:var(--mono)}
+
+/* ============ 轮播 / 首屏立体排版 / 分区色带 ============ */
+.carousel{overflow:hidden;position:relative}
+.car-track{display:flex;transition:transform .65s cubic-bezier(.55,.06,.25,1)}
+.car-slide{flex:0 0 100%;min-width:100%}
+.car-dots{display:flex;gap:8px;margin-top:14px}
+.car-dot{width:20px;height:4px;border-radius:2px;background:rgba(125,211,252,.3);cursor:pointer;transition:all .25s}
+.car-dot.on{background:#7DD3FC;width:36px}
+.hero-car .car-dots{margin:28px 0 0}
+.hero-static{margin-top:34px}
+.hero-drawing svg{animation:heroFloat 7s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.band{width:100%}
+.band-tint{background:linear-gradient(180deg,#EDF4FB 0%,#F8FAFC 100%)}
+.band-white{background:#FFFFFF}
+.band-navy{background:linear-gradient(155deg,#0E2F52 0%,#13416F 100%);color:#fff}
+.band-navy .sec-sub{color:#9DB9DC}
+.band-navy .home-section h2{color:#fff}
+.band-navy .flow-steps{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16)}
+.band-navy .flow-step{border-right-color:rgba(255,255,255,.14)}
+.band-navy .flow-step b{color:#fff}
+.band-navy .flow-step p{color:#B9CDE4}
+.band-navy .flow-step .fno{color:#7DD3FC}
+.grad-text{background:linear-gradient(115deg,#0E2F52 15%,#0369A1 60%,#0EA5E9);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){.hero-drawing svg{animation:none}.car-track{transition:none}}
+
+/* ============ 向导 ============ */
+.wizard{display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:start}
+.wiz-steps{position:sticky;top:82px}
+.wiz-step{display:flex;gap:12px;padding:12px 14px;border-radius:var(--r);cursor:pointer;border:1px solid transparent}
+.wiz-step .wn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-family:var(--mono);font-size:12px;color:var(--ink3);flex-shrink:0;background:#fff}
+.wiz-step b{font-size:13.5px;display:block;font-weight:600;color:var(--ink2)}
+.wiz-step span{font-size:11.5px;color:var(--ink3)}
+.wiz-step.done .wn{background:var(--ok);border-color:var(--ok);color:#fff}
+.wiz-step.on{background:var(--panel);border-color:var(--line2)}
+.wiz-step.on .wn{background:var(--blue);border-color:var(--blue);color:#fff}
+.wiz-step.on b{color:var(--ink)}
+.param-row{display:flex;align-items:center;gap:14px;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;background:#fff}
+.param-row .pname{width:150px;font-weight:600;font-size:13.5px;flex-shrink:0}
+.param-row .pinput{flex:1;display:flex;gap:8px;align-items:center}
+.param-row .pinput input,.param-row .pinput select{border:1px solid var(--line2);border-radius:var(--r);padding:7px 10px;width:150px}
+.req-toggle{display:flex;border:1px solid var(--line2);border-radius:3px;overflow:hidden;flex-shrink:0}
+.req-toggle button{border:0;background:#fff;padding:5px 11px;font-size:12px;font-weight:600;color:var(--ink3)}
+.req-toggle button.hard.on{background:var(--bad-wash);color:var(--bad)}
+.req-toggle button.soft.on{background:var(--blue-wash);color:var(--blue-ink)}
+.limit-hint{font-size:11.5px;color:var(--warn);font-family:var(--mono)}
+.wiz-foot{display:flex;justify-content:space-between;margin-top:22px}
+
+/* ============ 候选卡片 ============ */
+.match-bar{display:flex;align-items:center;gap:26px;background:var(--blue-deep);color:#fff;border-radius:var(--r);padding:16px 22px;margin-bottom:20px;flex-wrap:wrap}
+.match-bar .mb-item b{font-family:var(--mono);font-size:20px;font-weight:600;display:block;line-height:1.2}
+.match-bar .mb-item span{font-size:12px;color:#8FB4DE}
+.match-bar .mb-grow{flex:1}
+.countdown{font-family:var(--mono);font-size:15px;color:#7DD3FC;font-weight:600}
+.sup-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:14px;display:grid;grid-template-columns:86px 1fr auto;gap:18px;align-items:center;transition:border-color .12s}
+.sup-card:hover{border-color:var(--blue)}
+.sup-card.shortlisted{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.score-ring{position:relative;width:78px;height:78px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .sv{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.score-ring .sv b{font-family:var(--mono);font-size:20px;font-weight:600;line-height:1}
+.score-ring .sv span{font-size:10px;color:var(--ink3)}
+.sup-main h3{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+.sup-main h3:hover{color:var(--blue)}
+.sup-meta{display:flex;gap:16px;flex-wrap:wrap;margin:7px 0;font-size:12.5px;color:var(--ink2)}
+.sup-meta b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.sup-certs{display:flex;gap:6px;flex-wrap:wrap}
+.sup-actions{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.sort-bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.sort-bar .lbl{font-size:13px;color:var(--ink3)}
+.sort-opt{border:1px solid var(--line2);background:#fff;padding:6px 14px;border-radius:3px;font-size:13px;font-weight:600;color:var(--ink2)}
+.sort-opt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ============ 详情页 ============ */
+.detail-head{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;gap:22px;align-items:center;margin-bottom:0;border-bottom:0;border-radius:var(--r) var(--r) 0 0}
+.detail-tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-top:0;padding:0 12px}
+.dtab{border:0;background:none;padding:13px 18px;font-size:14px;font-weight:600;color:var(--ink2);border-bottom:2.5px solid transparent}
+.dtab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.detail-body{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r);padding:26px;min-height:300px}
+.kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kv{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kv .k{font-size:12px;color:var(--ink3);margin-bottom:4px}
+.kv .v{font-weight:700;font-size:14.5px}
+.kv .v.mono{font-weight:600}
+.ontime-bar{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:10px 0 8px}
+.ontime-bar div{height:100%}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+
+/* ============ 对比表 ============ */
+.cmp-wrap{overflow-x:auto}
+.cmp-tbl{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+.cmp-tbl th,.cmp-tbl td{border:1px solid var(--line);padding:11px 14px;text-align:left;vertical-align:top}
+.cmp-tbl thead th{background:#FAFBFD;font-size:13px}
+.cmp-tbl .rowh{background:#FAFBFD;font-weight:600;font-size:12.5px;color:var(--ink2);width:150px}
+.cell-ok{color:var(--ok);font-weight:600}
+.cell-dev{color:var(--bad);font-weight:600}
+.cell-best{background:var(--ok-wash)}
+.private-flag{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--warn);background:var(--warn-wash);border-radius:3px;padding:1px 7px;font-weight:600}
+
+/* ============ 供应商工作台 ============ */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.dash-stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.dash-stat .n{font-family:var(--mono);font-size:26px;font-weight:600}
+.dash-stat .t{font-size:12.5px;color:var(--ink3)}
+.push-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--r);padding:18px 20px;margin-bottom:14px}
+.push-card.locked{border-left-color:var(--line2);opacity:.85}
+.push-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.push-head h3{font-size:15.5px;font-weight:700}
+.match-points{margin:10px 0;font-size:13px;color:var(--ink2);background:var(--blue-wash);border-radius:var(--r);padding:10px 14px}
+.match-points b{color:var(--blue-ink)}
+.push-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px}
+.ver-history{font-size:12px;color:var(--ink3);font-family:var(--mono)}
+.progress{height:8px;background:#E6ECF2;border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .3s}
+
+/* ============ 画像编辑 ============ */
+.profile-grid{display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start}
+.rail-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;position:sticky;top:82px}
+.chipset{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);background:#fff;border-radius:3px;padding:5px 13px;font-size:13px;cursor:pointer;font-weight:500;color:var(--ink2)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ============ IM ============ */
+.im-wrap{display:grid;grid-template-columns:250px 1fr;gap:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel);height:560px}
+.im-list{border-right:1px solid var(--line);overflow-y:auto}
+.im-item{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.im-item.on{background:var(--blue-wash)}
+.im-item b{font-size:13.5px;display:block}
+.im-item span{font-size:12px;color:var(--ink3)}
+.im-chat{display:flex;flex-direction:column}
+.im-msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--paper)}
+.msg{max-width:64%;padding:10px 14px;border-radius:6px;font-size:13.5px;line-height:1.55}
+.msg.them{background:#fff;border:1px solid var(--line);align-self:flex-start}
+.msg.me{background:var(--blue);color:#fff;align-self:flex-end}
+.msg .mtime{font-size:10.5px;opacity:.6;margin-top:4px;font-family:var(--mono)}
+.masked{background:var(--warn-wash);color:var(--warn);border-radius:3px;padding:0 5px;font-family:var(--mono);font-size:12.5px}
+.im-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
+.im-input input{flex:1;border:1px solid var(--line2);border-radius:var(--r);padding:9px 12px}
+
+/* ============ 弹层 ============ */
+.modal-mask{position:fixed;inset:0;background:rgba(13,34,58,.5);z-index:500;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-mask.show{display:flex}
+.modal{background:#fff;border-radius:6px;width:720px;max-width:100%;max-height:calc(100vh - 80px);overflow-y:auto;animation:tin .2s ease}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h3{font-size:16px;font-weight:900}
+.modal-body{padding:22px 24px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:#fff}
+.notice{display:flex;gap:10px;align-items:flex-start;border-radius:var(--r);padding:12px 14px;font-size:13px;margin-bottom:16px;line-height:1.6}
+.notice-blue{background:var(--blue-wash);color:var(--blue-ink)}
+.notice-warn{background:var(--warn-wash);color:#7A5206}
+.notice-ok{background:var(--ok-wash);color:var(--ok)}
+.tier-row{display:flex;gap:10px;margin-bottom:8px;align-items:center}
+.tier-row input{border:1px solid var(--line2);border-radius:var(--r);padding:8px 10px;width:140px}
+
+/* ============ 登录 / 注册 ============ */
+body:not(.authed) .topbar{display:none}
+.auth-wrap{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+.auth-brand{background:var(--blue-deep);color:#fff;position:relative;overflow:hidden;display:flex;align-items:center}
+.auth-brand-inner{position:relative;padding:64px 56px;max-width:560px;margin:0 auto}
+.auth-brand h1{font-family:'Noto Serif SC',serif;font-size:33px;font-weight:900;line-height:1.38;margin:22px 0 14px;letter-spacing:1px;text-shadow:0 2px 0 rgba(4,42,72,.5),0 12px 28px rgba(0,0,0,.35)}
+.auth-brand h1 em{font-style:normal;background:linear-gradient(92deg,#7DD3FC,#E0F2FE);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.auth-brand p{color:#B9CDE4;font-size:14.5px;max-width:30em}
+.auth-brand-stats{display:flex;gap:32px;margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14)}
+.auth-panel{display:flex;align-items:center;justify-content:center;padding:44px 32px;background:var(--paper)}
+.auth-box{width:430px;max-width:100%}
+.auth-box h2{font-size:21px;font-weight:900;margin-bottom:4px}
+.auth-box .auth-sub{font-size:13px;color:var(--ink3);margin-bottom:20px}
+.auth-tabs{display:flex;border-bottom:1px solid var(--line2);margin-bottom:20px}
+.auth-tabs button{flex:1;border:0;background:none;padding:11px;font-size:15px;font-weight:700;color:var(--ink3);border-bottom:2.5px solid transparent;font-family:inherit}
+.auth-tabs button.on{color:var(--ink);border-bottom-color:var(--blue)}
+.sc-art{display:block;width:100%;max-width:470px;height:auto;margin:30px 0 6px}
+.sc-art text{font-family:var(--sans)}
+.flowline{stroke-dasharray:7 7;animation:flowdash 1.15s linear infinite}
+@keyframes flowdash{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.flowline{animation:none}}
+.auth-note{font-size:12px;color:var(--ink2);background:#fff;border:1px dashed var(--line2);border-radius:4px;padding:11px 13px;margin-top:16px;line-height:1.7}
+.auth-alt{text-align:center;font-size:12.5px;color:var(--ink3);margin-top:14px}
+@media (max-width:960px){.auth-wrap{grid-template-columns:1fr}.auth-brand{display:none}}
+
+.view{display:none}
+.view.show{display:block}
+@media (max-width:1100px){
+  .hero-cols{grid-template-columns:1fr}
+  .cat-strip{grid-template-columns:repeat(3,1fr)}
+  .flow-steps{grid-template-columns:1fr}
+  .flow-step{border-right:0;border-bottom:1px solid var(--line)}
+  .dash-grid{grid-template-columns:repeat(2,1fr)}
+  .trust-grid{grid-template-columns:repeat(2,1fr)}
+  .prod-grid{grid-template-columns:1fr}
+  .wizard,.profile-grid,.im-wrap{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .grid3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 登录 / 注册（进入平台前） ================= -->
+<section class="view show" id="v-auth">
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="hero-grid"></div>
+      <div class="auth-brand-inner">
+        <div class="logo" style="cursor:default">
+          <div class="logo-mark" style="background:#fff">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.5 11.5a3.5 3.5 0 0 1 0-5l2-2a3.5 3.5 0 0 1 5 5l-1 1" stroke="#0E2F52" stroke-width="1.6" stroke-linecap="round"/><path d="M11.5 6.5a3.5 3.5 0 0 1 0 5l-2 2a3.5 3.5 0 0 1-5-5l1-1" stroke="#0369A1" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <div class="logo-name" style="color:#fff">链通<small style="color:#8FB4DE">LINKPASS</small></div>
+        </div>
+        <h1>非标件采购，<br>先证明<em>做得到</em>，再谈价格。</h1>
+        <p>能力画像 + 参数硬匹配 + 双向选择。报价仅你可见，交付按批次留痕，定标记录不可篡改。</p>
+
+        <!-- 供应链线稿插画轮播（3 屏自动滚动） -->
+        <div class="carousel" id="authCar">
+        <div class="car-track">
+        <div class="car-slide">
+        <svg class="sc-art" viewBox="0 0 480 236" fill="none" role="img" aria-label="供应链流程示意：供应商工厂经链通智能匹配连接采购企业">
+          <!-- 流动主线 -->
+          <line x1="104" y1="96" x2="186" y2="96" stroke="#5E8FC4" stroke-width="1.6" class="flowline"/>
+          <line x1="294" y1="96" x2="376" y2="96" stroke="#5E8FC4" stroke-width="1.6" class="flowline"/>
+          <path d="M190 96 l-9 -5.5 v11 z" fill="#7DD3FC"/>
+          <path d="M380 96 l-9 -5.5 v11 z" fill="#7DD3FC"/>
+
+          <!-- 供应商工厂（左节点） -->
+          <g stroke="#B9D4EE" stroke-width="1.5" fill="rgba(255,255,255,.04)">
+            <path d="M32 128 v-44 l14 10 v-10 l14 10 v-10 l14 10 v34 z"/>
+            <line x1="42" y1="128" x2="42" y2="112"/><line x1="53" y1="128" x2="53" y2="112"/><line x1="64" y1="128" x2="64" y2="112"/>
+            <line x1="76" y1="86" x2="76" y2="64"/><line x1="70" y1="64" x2="82" y2="64"/>
+          </g>
+          <text x="60" y="150" fill="#DCE8F5" font-size="12" text-anchor="middle" font-weight="600">供应商工厂</text>
+          <text x="60" y="166" fill="#8FB4DE" font-size="10" text-anchor="middle">能力画像 · 应标报价</text>
+
+          <!-- 链通智能匹配枢纽（中心节点） -->
+          <circle cx="240" cy="96" r="56" stroke="#3D6491" stroke-width="1" stroke-dasharray="3 5"/>
+          <circle cx="240" cy="96" r="45" stroke="#7DD3FC" stroke-width="1.6" fill="rgba(125,211,252,.06)"/>
+          <path d="M231 105 a10 10 0 0 1 0 -14 l6 -6 a10 10 0 0 1 14 14 l-3 3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          <path d="M249 87 a10 10 0 0 1 0 14 l-6 6 a10 10 0 0 1 -14 -14 l3 -3" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round"/>
+          <text x="240" y="170" fill="#DCE8F5" font-size="12" text-anchor="middle" font-weight="600">链通 · 智能匹配</text>
+          <text x="240" y="186" fill="#8FB4DE" font-size="10" text-anchor="middle">参数硬匹配 · 匹配度评分</text>
+
+          <!-- 采购企业（右节点） -->
+          <g stroke="#B9D4EE" stroke-width="1.5" fill="rgba(255,255,255,.04)">
+            <rect x="404" y="72" width="48" height="56"/>
+            <line x1="412" y1="86" x2="444" y2="86"/><line x1="412" y1="98" x2="444" y2="98"/><line x1="412" y1="110" x2="444" y2="110"/>
+            <line x1="428" y1="72" x2="428" y2="128"/>
+          </g>
+          <text x="428" y="150" fill="#DCE8F5" font-size="12" text-anchor="middle" font-weight="600">采购企业</text>
+          <text x="428" y="166" fill="#8FB4DE" font-size="10" text-anchor="middle">需求发布 · 定标留痕</text>
+
+          <!-- 货箱（左线上） -->
+          <g transform="translate(134,82)" stroke="#7DD3FC" stroke-width="1.4">
+            <rect x="0" y="0" width="14" height="14"/>
+            <line x1="0" y1="5" x2="14" y2="5"/><line x1="7" y1="0" x2="7" y2="5"/>
+          </g>
+          <!-- 物流卡车（右线上） -->
+          <g transform="translate(316,74)" stroke="#7DD3FC" stroke-width="1.4">
+            <rect x="0" y="6" width="20" height="12" rx="1"/>
+            <path d="M20 10 h8 l4 4 v4 h-12 z"/>
+            <circle cx="6" cy="20" r="2.6"/><circle cx="24" cy="20" r="2.6"/>
+          </g>
+          <text x="334" y="66" fill="#8FB4DE" font-size="9.5" text-anchor="middle">物流交付 · 批次履约</text>
+
+          <!-- 底部流程标注 -->
+          <text x="240" y="222" fill="#8FB4DE" font-size="10.5" text-anchor="middle">需求发布 → 能力匹配 → 应标报价 → 定标交付 → 履约评价</text>
+        </svg>
+        </div>
+
+        <!-- 第 2 屏：参数硬匹配 -->
+        <div class="car-slide">
+        <svg class="sc-art" viewBox="0 0 480 236" fill="none" role="img" aria-label="参数硬匹配示意：需求参数逐项过滤后得出匹配度评分">
+          <rect x="18" y="52" width="176" height="132" rx="6" stroke="#4E7BAD" stroke-width="1.4" fill="rgba(255,255,255,.04)"/>
+          <text x="32" y="76" fill="#8FB4DE" font-size="10.5" font-family="IBM Plex Mono,monospace">需求参数 · RFQ-0092</text>
+          <g font-family="IBM Plex Mono,monospace" font-size="10.5">
+            <rect x="32" y="88" width="148" height="26" rx="3" stroke="#3D6491" fill="rgba(255,255,255,.05)"/>
+            <text x="40" y="105" fill="#DCE8F5">插拔寿命 ≥5000次</text>
+            <rect x="32" y="122" width="148" height="26" rx="3" stroke="#3D6491" fill="rgba(255,255,255,.05)"/>
+            <text x="40" y="139" fill="#DCE8F5">针距 0.4mm ±0.05</text>
+            <rect x="32" y="156" width="148" height="26" rx="3" stroke="#3D6491" fill="rgba(255,255,255,.05)"/>
+            <text x="40" y="173" fill="#DCE8F5">防护等级 IP67</text>
+          </g>
+          <line x1="202" y1="118" x2="256" y2="118" stroke="#5E8FC4" stroke-width="1.6" class="flowline"/>
+          <path d="M260 118 l-9 -5.5 v11 z" fill="#7DD3FC"/>
+          <circle cx="352" cy="118" r="46" stroke="rgba(255,255,255,.14)" stroke-width="7"/>
+          <circle cx="352" cy="118" r="46" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="17" transform="rotate(-90 352 118)"/>
+          <text x="352" y="115" fill="#FFFFFF" font-size="24" font-weight="700" text-anchor="middle" font-family="IBM Plex Mono,monospace">94</text>
+          <text x="352" y="132" fill="#8FB4DE" font-size="9.5" text-anchor="middle">匹配度</text>
+          <rect x="308" y="176" width="88" height="24" rx="4" stroke="#63C79A" fill="rgba(99,199,154,.1)"/>
+          <text x="352" y="192" fill="#63C79A" font-size="10" text-anchor="middle" font-family="IBM Plex Mono,monospace">硬匹配 12/12</text>
+          <text x="240" y="226" fill="#8FB4DE" font-size="10.5" text-anchor="middle">硬性参数一票否决 · 只推做得到的人</text>
+        </svg>
+        </div>
+
+        <!-- 第 3 屏：批次交付履约 -->
+        <div class="car-slide">
+        <svg class="sc-art" viewBox="0 0 480 236" fill="none" role="img" aria-label="分批交付履约示意：按批次判定提前、准时与交付中">
+          <text x="30" y="52" fill="#DCE8F5" font-size="22" font-weight="700" font-family="IBM Plex Mono,monospace">96.4%</text>
+          <text x="30" y="70" fill="#8FB4DE" font-size="10">交付准时率 · 按批次统计</text>
+          <line x1="40" y1="150" x2="440" y2="150" stroke="#3D6491" stroke-width="2"/>
+          <circle cx="120" cy="150" r="9" fill="#63C79A"/>
+          <rect x="82" y="96" width="76" height="26" rx="3" stroke="#63C79A" fill="rgba(99,199,154,.12)"/>
+          <text x="120" y="113" fill="#63C79A" font-size="10.5" text-anchor="middle">提前 2 天</text>
+          <line x1="120" y1="122" x2="120" y2="141" stroke="#63C79A" stroke-width="1"/>
+          <text x="120" y="176" fill="#8FB4DE" font-size="9.5" text-anchor="middle" font-family="IBM Plex Mono,monospace">批次1 · 10-20</text>
+          <circle cx="240" cy="150" r="9" fill="#38BDF8"/>
+          <rect x="206" y="96" width="68" height="26" rx="3" stroke="#38BDF8" fill="rgba(56,189,248,.12)"/>
+          <text x="240" y="113" fill="#7DD3FC" font-size="10.5" text-anchor="middle">准时</text>
+          <line x1="240" y1="122" x2="240" y2="141" stroke="#38BDF8" stroke-width="1"/>
+          <text x="240" y="176" fill="#8FB4DE" font-size="9.5" text-anchor="middle" font-family="IBM Plex Mono,monospace">批次2 · 11-05</text>
+          <circle cx="360" cy="150" r="9" stroke="#8FB4DE" stroke-dasharray="3 3" fill="none"/>
+          <rect x="326" y="96" width="68" height="26" rx="3" stroke="#8FB4DE" fill="rgba(255,255,255,.05)"/>
+          <text x="360" y="113" fill="#B9CDE4" font-size="10.5" text-anchor="middle">交付中</text>
+          <line x1="360" y1="122" x2="360" y2="139" stroke="#8FB4DE" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="360" y="176" fill="#8FB4DE" font-size="9.5" text-anchor="middle" font-family="IBM Plex Mono,monospace">批次3 · 11-20</text>
+          <g transform="translate(408,120)" stroke="#7DD3FC" stroke-width="1.4">
+            <rect x="0" y="6" width="18" height="11" rx="1"/><path d="M18 9 h7 l4 4 v4 h-11 z"/><circle cx="5" cy="19" r="2.4"/><circle cx="22" cy="19" r="2.4"/>
+          </g>
+          <text x="240" y="222" fill="#8FB4DE" font-size="10.5" text-anchor="middle">每批交付留痕 · 沉淀为履约信誉</text>
+        </svg>
+        </div>
+        </div>
+        <div class="car-dots"><span class="car-dot on"></span><span class="car-dot"></span><span class="car-dot"></span></div>
+        </div>
+
+        <div class="auth-brand-stats">
+          <div class="hstat"><b>512</b><span>已认证供应商</span></div>
+          <div class="hstat"><b>83%</b><span>候选池命中率</span></div>
+          <div class="hstat"><b>2,847</b><span>累计撮合需求单</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-box">
+        <h2 id="authTitle">登录链通</h2>
+        <div class="auth-sub">企业账号登录 · 平台不开放自由注册，账号须经企业管理员审批</div>
+
+        <div class="auth-tabs">
+          <button class="on" id="tabLogin" onclick="authTab('login')">登录</button>
+          <button id="tabRegister" onclick="authTab('register')">注册申请</button>
+        </div>
+
+        <!-- 登录表单 -->
+        <div id="authFormLogin">
+          <div class="field"><label>企业名称 <span class="req">*</span></label>
+            <input type="text" id="loginEnt" value="苏州汇川精密电子有限公司"></div>
+          <div class="field"><label>账户（手机号 / 企业账号） <span class="req">*</span></label>
+            <input type="text" id="loginUser" value="13812345678"></div>
+          <div class="field"><label>密码 <span class="req">*</span></label>
+            <input type="password" id="loginPwd" placeholder="请输入密码"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <label style="font-size:12.5px;color:var(--ink2);display:flex;gap:6px;align-items:center"><input type="checkbox" checked> 7 天内自动登录</label>
+            <a style="font-size:12.5px;cursor:pointer" onclick="toast('重置密码需由本企业管理员发起', false)">忘记密码？</a>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:12px" onclick="doLogin()">登录 →</button>
+          <div class="auth-alt">测试账号：<span class="mono">13812345678 / Hc@2026pass</span>（管理员）· <span class="mono">13900001111 / Lt@2026pass</span>（采购员）｜需先启动后端（4.后端开发 · npm run dev）</div>
+        </div>
+
+        <!-- 注册申请 -->
+        <div id="authFormRegister" style="display:none">
+          <div class="field"><label>企业名称 <span class="req">*</span></label><input type="text" id="regEnt" placeholder="须与营业执照一致，对接工商数据核验"></div>
+          <div class="grid2">
+            <div class="field"><label>员工姓名 <span class="req">*</span></label><input type="text" id="regName" placeholder="真实姓名，用于实名与审批核对"></div>
+            <div class="field"><label>所属部门 <span class="req">*</span></label><input type="text" id="regDept" placeholder="如 采购部 / 销售部 / 研发部"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>人员岗位 <span class="req">*</span></label><input type="text" id="regPos" placeholder="如 采购工程师 / 销售经理 / 结构工程师"></div>
+            <div class="field"><label>账户（手机号） <span class="req">*</span></label><input type="text" id="regAccount" placeholder="将作为登录账户"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>设置密码 <span class="req">*</span></label><input type="password" id="regPwd" placeholder="8–20 位，含字母与数字"></div>
+            <div class="field"><label>确认密码 <span class="req">*</span></label><input type="password" id="regPwd2" placeholder="再次输入密码"></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:12px" onclick="doRegister()">提交注册申请</button>
+          <div class="auth-alt">提交后须经<b>本企业管理员审批</b>通过，账户方可登录</div>
+        </div>
+
+        <!-- 审批中状态 -->
+        <div id="authPending" style="display:none">
+          <div style="text-align:center;padding:6px 0 16px">
+            <div style="font-size:38px">🕐</div>
+            <h3 style="font-size:17px;font-weight:900;margin:8px 0 4px">注册申请已提交，等待企业管理员审批</h3>
+            <p style="font-size:13px;color:var(--ink2)">审批通过后将短信通知你。审批完成前，该账户无法登录平台。</p>
+          </div>
+          <div class="flow-steps" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">
+            <div class="flow-step" style="padding:14px"><span class="fno">STEP 1</span><b style="font-size:13px">提交申请</b><p>填写企业名称、账户与密码</p></div>
+            <div class="flow-step" style="padding:14px"><span class="fno">STEP 2</span><b style="font-size:13px">管理员审批</b><p>企业管理层核实身份后批准</p></div>
+            <div class="flow-step" style="padding:14px"><span class="fno">STEP 3</span><b style="font-size:13px">开通登录</b><p>短信通知，账户正式生效</p></div>
+          </div>
+          <button class="btn" style="width:100%" onclick="demoApprove()">返回登录（待管理员审批后登录）</button>
+        </div>
+
+        <div class="auth-note">
+          ⓘ <strong>准入限制：</strong>平台不对外开放自由注册。每个账号必须挂靠真实企业（工商数据自动核验），注册申请<strong>必须经本企业管理层（企业管理员）审批通过后方可登录</strong>，防止外部人员自由注册混入供需双方。企业首位注册人自动成为管理员申请人，需完成营业执照对公验证。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 顶栏 ================= -->
+<header class="topbar">
+  <div class="nav-btns">
+    <button id="navBack" onclick="navBack()" title="返回上一级" aria-label="返回上一级">←</button>
+    <button id="navFwd" onclick="navFwd()" title="前进到下一级" aria-label="前进到下一级">→</button>
+  </div>
+  <div class="logo" onclick="go('home')">
+    <div class="logo-mark">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6.5 11.5a3.5 3.5 0 0 1 0-5l2-2a3.5 3.5 0 0 1 5 5l-1 1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M11.5 6.5a3.5 3.5 0 0 1 0 5l-2 2a3.5 3.5 0 0 1-5-5l1-1" stroke="#7DD3FC" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+    <div class="logo-name">链通<small>LINKPASS</small></div>
+  </div>
+  <nav class="topnav" id="topnav"></nav>
+  <div class="role-switch">
+    <button id="rs-buyer" class="on" onclick="setRole('buyer')">采购工作台</button>
+    <button id="rs-supplier" onclick="setRole('supplier')">供应工作台</button>
+  </div>
+  <div class="user-chip" onclick="go('ent-center')" title="进入企业中心"><div class="avatar" id="userAvatar">企</div><span id="userName">苏州汇川精密电子 · 王晓峰</span><span style="color:var(--ink3);font-size:11px">▾ 企业中心</span></div>
+  <button class="btn btn-sm" onclick="logout()">退出登录</button>
+</header>
+
+<!-- ================= 首页 ================= -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="carousel hero-car" id="heroCar">
+      <div class="car-track">
+      <div class="car-slide"><div class="hero-cols">
+      <div>
+        <div class="hero-kicker">NON-STANDARD SOURCING, PRECISELY MATCHED</div>
+        <h1>非标件采购，<br>不再靠人脉碰运气。<em>±0.05mm</em> 的需求，<br>只推给做得到的人。</h1>
+        <p class="lead">链通将供应商的真实能力——材料、工艺、精度、设备、产能、认证——建成结构化技术画像。你提交需求参数，系统逐项硬匹配，只把需求推给真正做得出来的工厂。</p>
+      </div>
+      <div class="hero-drawing">
+        <svg viewBox="0 0 520 380" fill="none" font-family="IBM Plex Mono, monospace">
+          <!-- 连接器剖面示意 -->
+          <rect x="120" y="110" width="280" height="160" rx="6" stroke="#4E7BAD" stroke-width="1.5" fill="rgba(255,255,255,.03)"/>
+          <rect x="150" y="140" width="220" height="100" rx="4" stroke="#4E7BAD" stroke-width="1.2"/>
+          <g stroke="#7DD3FC" stroke-width="2">
+            <rect x="170" y="160" width="14" height="60" rx="2" fill="rgba(125,211,252,.14)"/>
+            <rect x="200" y="160" width="14" height="60" rx="2" fill="rgba(125,211,252,.14)"/>
+            <rect x="230" y="160" width="14" height="60" rx="2" fill="rgba(125,211,252,.14)"/>
+            <rect x="260" y="160" width="14" height="60" rx="2" fill="rgba(125,211,252,.14)"/>
+            <rect x="290" y="160" width="14" height="60" rx="2" fill="rgba(125,211,252,.14)"/>
+            <rect x="320" y="160" width="14" height="60" rx="2" fill="rgba(125,211,252,.14)"/>
+          </g>
+          <!-- 尺寸标注：针距 -->
+          <g stroke="#8FB4DE" stroke-width="1">
+            <line x1="170" y1="255" x2="170" y2="285"/><line x1="200" y1="255" x2="200" y2="285"/>
+            <line x1="166" y1="280" x2="204" y2="280"/>
+          </g>
+          <text x="185" y="300" fill="#8FB4DE" font-size="11" text-anchor="middle">2.54</text>
+          <!-- 尺寸标注：公差 -->
+          <g stroke="#8FB4DE" stroke-width="1">
+            <line x1="120" y1="90" x2="120" y2="105"/><line x1="400" y1="90" x2="400" y2="105"/>
+            <line x1="116" y1="96" x2="404" y2="96"/>
+          </g>
+          <text x="260" y="86" fill="#8FB4DE" font-size="11" text-anchor="middle">84.00 ±0.05</text>
+          <!-- 引注 -->
+          <g stroke="#8FB4DE" stroke-width="1"><line x1="334" y1="170" x2="440" y2="130"/><circle cx="334" cy="170" r="2.5" fill="#8FB4DE"/></g>
+          <text x="446" y="126" fill="#DCE8F5" font-size="11">磷青铜镀金</text>
+          <text x="446" y="141" fill="#8FB4DE" font-size="10">0.8μm Au</text>
+          <g stroke="#8FB4DE" stroke-width="1"><line x1="150" y1="230" x2="60" y2="290"/><circle cx="150" cy="230" r="2.5" fill="#8FB4DE"/></g>
+          <text x="18" y="308" fill="#DCE8F5" font-size="11">PA66-GF25</text>
+          <text x="18" y="323" fill="#8FB4DE" font-size="10">UL94 V-0</text>
+          <!-- 匹配印章 -->
+          <g transform="translate(392,282) rotate(-8)">
+            <rect width="112" height="42" rx="4" stroke="#63C79A" stroke-width="1.6" fill="rgba(99,199,154,.1)"/>
+            <text x="56" y="18" fill="#63C79A" font-size="11" text-anchor="middle" font-weight="600">MATCH 94 / 100</text>
+            <text x="56" y="33" fill="#63C79A" font-size="9" text-anchor="middle">12 项硬参数全部通过</text>
+          </g>
+        </svg>
+      </div>
+      </div></div>
+
+      <!-- 第 2 屏：硬匹配引擎 -->
+      <div class="car-slide"><div class="hero-cols">
+      <div>
+        <div class="hero-kicker">HARD-PARAMETER MATCHING ENGINE</div>
+        <h1><em>12 项硬参数</em>逐项过闸，<br>一票否决，不留侥幸。</h1>
+        <p class="lead">硬性参数任一不满足即被过滤，通过者再按五维加权评分排序——你看到的每一家候选供应商，都先过了工程这一关。</p>
+      </div>
+      <div class="hero-drawing">
+        <svg viewBox="0 0 520 380" fill="none" font-family="IBM Plex Mono, monospace">
+          <rect x="18" y="80" width="212" height="220" rx="8" stroke="#4E7BAD" stroke-width="1.5" fill="rgba(255,255,255,.03)"/>
+          <text x="34" y="108" fill="#8FB4DE" font-size="11">需求参数 · RFQ-2026-0092</text>
+          <rect x="34" y="122" width="180" height="40" rx="4" stroke="#3D6491" fill="rgba(255,255,255,.05)"/>
+          <text x="46" y="139" fill="#DCE8F5" font-size="11">插拔寿命 ≥ 5000 次</text>
+          <text x="46" y="154" fill="#7DD3FC" font-size="9">硬性 · 一票否决</text>
+          <rect x="34" y="172" width="180" height="40" rx="4" stroke="#3D6491" fill="rgba(255,255,255,.05)"/>
+          <text x="46" y="189" fill="#DCE8F5" font-size="11">针距 0.4mm ±0.05</text>
+          <text x="46" y="204" fill="#7DD3FC" font-size="9">硬性 · 一票否决</text>
+          <rect x="34" y="222" width="180" height="40" rx="4" stroke="#3D6491" fill="rgba(255,255,255,.05)"/>
+          <text x="46" y="239" fill="#DCE8F5" font-size="11">接触电阻 ≤ 30mΩ</text>
+          <text x="46" y="254" fill="#8FB4DE" font-size="9">可协商 · 参与评分</text>
+          <line x1="238" y1="190" x2="286" y2="190" stroke="#5E8FC4" stroke-width="1.6" class="flowline"/>
+          <path d="M290 190 l-9 -5.5 v11 z" fill="#7DD3FC"/>
+          <rect x="296" y="80" width="206" height="220" rx="8" stroke="#4E7BAD" stroke-width="1.5" fill="rgba(255,255,255,.03)"/>
+          <circle cx="399" cy="158" r="44" stroke="rgba(255,255,255,.14)" stroke-width="7"/>
+          <circle cx="399" cy="158" r="44" stroke="#38BDF8" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="16.6" transform="rotate(-90 399 158)"/>
+          <text x="399" y="154" fill="#FFFFFF" font-size="26" font-weight="700" text-anchor="middle">94</text>
+          <text x="399" y="174" fill="#8FB4DE" font-size="10" text-anchor="middle">匹配度评分</text>
+          <text x="322" y="236" fill="#63C79A" font-size="11">✓ 材料体系覆盖</text>
+          <text x="322" y="256" fill="#63C79A" font-size="11">✓ 精度 ±0.03 达标</text>
+          <text x="322" y="276" fill="#63C79A" font-size="11">✓ 产能 120万件/月</text>
+          <g transform="translate(320,314) rotate(-4)">
+            <rect width="130" height="32" rx="4" stroke="#63C79A" stroke-width="1.6" fill="rgba(99,199,154,.1)"/>
+            <text x="65" y="20" fill="#63C79A" font-size="10.5" text-anchor="middle">HARD MATCH 12/12</text>
+          </g>
+        </svg>
+      </div>
+      </div></div>
+
+      <!-- 第 3 屏：交付履约留痕 -->
+      <div class="car-slide"><div class="hero-cols">
+      <div>
+        <div class="hero-kicker">DELIVERY, ON THE RECORD</div>
+        <h1>每一批交付，<br>都留下<em>准时证据</em>。</h1>
+        <p class="lead">分批交付按批次判定提前、准时、延迟，自动沉淀为供应商的履约信誉——下一次选择供应商，用数据说话。</p>
+      </div>
+      <div class="hero-drawing">
+        <svg viewBox="0 0 520 380" fill="none" font-family="IBM Plex Mono, monospace">
+          <text x="40" y="88" fill="#FFFFFF" font-size="40" font-weight="700">96.4%</text>
+          <text x="40" y="112" fill="#8FB4DE" font-size="11">交付准时率 · 按批次统计 · 向所有采购商公开</text>
+          <line x1="50" y1="220" x2="470" y2="220" stroke="#3D6491" stroke-width="2"/>
+          <circle cx="120" cy="220" r="10" fill="#63C79A"/>
+          <rect x="80" y="158" width="80" height="30" rx="3" stroke="#63C79A" fill="rgba(99,199,154,.12)"/>
+          <text x="120" y="177" fill="#63C79A" font-size="11" text-anchor="middle">提前 2 天</text>
+          <line x1="120" y1="188" x2="120" y2="210" stroke="#63C79A" stroke-width="1"/>
+          <text x="120" y="250" fill="#8FB4DE" font-size="10" text-anchor="middle">批次 1 · 10-20</text>
+          <circle cx="260" cy="220" r="10" fill="#38BDF8"/>
+          <rect x="226" y="158" width="68" height="30" rx="3" stroke="#38BDF8" fill="rgba(56,189,248,.12)"/>
+          <text x="260" y="177" fill="#7DD3FC" font-size="11" text-anchor="middle">准时</text>
+          <line x1="260" y1="188" x2="260" y2="210" stroke="#38BDF8" stroke-width="1"/>
+          <text x="260" y="250" fill="#8FB4DE" font-size="10" text-anchor="middle">批次 2 · 11-05</text>
+          <circle cx="400" cy="220" r="10" stroke="#8FB4DE" stroke-dasharray="3 3" fill="none"/>
+          <rect x="366" y="158" width="68" height="30" rx="3" stroke="#8FB4DE" fill="rgba(255,255,255,.05)"/>
+          <text x="400" y="177" fill="#B9CDE4" font-size="11" text-anchor="middle">交付中</text>
+          <line x1="400" y1="188" x2="400" y2="208" stroke="#8FB4DE" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="400" y="250" fill="#8FB4DE" font-size="10" text-anchor="middle">批次 3 · 11-20</text>
+          <g transform="translate(318,192)" stroke="#7DD3FC" stroke-width="1.4">
+            <rect x="0" y="6" width="18" height="11" rx="1"/><path d="M18 9 h7 l4 4 v4 h-11 z"/><circle cx="5" cy="19" r="2.4"/><circle cx="22" cy="19" r="2.4"/>
+          </g>
+          <g transform="translate(40,296)">
+            <rect width="210" height="42" rx="4" stroke="#63C79A" stroke-width="1.6" fill="rgba(99,199,154,.1)"/>
+            <text x="105" y="18" fill="#63C79A" font-size="11" text-anchor="middle">L3 平台交易认证</text>
+            <text x="105" y="33" fill="#63C79A" font-size="9" text-anchor="middle">履约数据沉淀为信用资产</text>
+          </g>
+        </svg>
+      </div>
+      </div></div>
+
+      </div>
+      <div class="car-dots"><span class="car-dot on"></span><span class="car-dot"></span><span class="car-dot"></span></div>
+      </div>
+
+      <div class="hero-static">
+        <div class="hero-cta">
+          <button class="btn btn-light" onclick="entry('buyer','b-create')">我要采购 →</button>
+          <button class="btn btn-outline" onclick="entry('supplier','s-dash')">我是供应商 →</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><b>512</b><span>已认证供应商</span></div>
+          <div class="hstat"><b>83%</b><span>候选池命中率</span></div>
+          <div class="hstat"><b>2,847</b><span>累计撮合需求单</span></div>
+          <div class="hstat"><b>&lt;30s</b><span>需求提交到候选推送</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band band-tint"><div class="home-section">
+    <h2><span class="grad-text">覆盖类目</span></h2>
+    <p class="sec-sub">先打深垂直类目，长尾类目用自定义参数兜底</p>
+    <div class="cat-strip">
+      <div class="cat-cell" onclick="openCategory('connector')"><div class="cico">🔌</div><b>连接器</b><span>1,204 需求/月</span></div>
+      <div class="cat-cell" onclick="openCategory('structure')"><div class="cico">⚙️</div><b>精密结构件</b><span>862 需求/月</span></div>
+      <div class="cat-cell" onclick="openCategory('cable')"><div class="cico">🧵</div><b>特种线缆</b><span>415 需求/月</span></div>
+      <div class="cat-cell" onclick="openCategory('magnetic')"><div class="cico">🧲</div><b>磁性元件</b><span>233 需求/月</span></div>
+      <div class="cat-cell" onclick="openCategory('shielding')"><div class="cico">🛡️</div><b>屏蔽件</b><span>187 需求/月</span></div>
+      <div class="cat-cell" onclick="go('new-product')"><div class="cico">➕</div><b>其他非标</b><span>上传新产品</span></div>
+    </div>
+  </div></div>
+
+  <div class="band band-navy"><div class="home-section">
+    <h2>匹配怎么发生</h2>
+    <p class="sec-sub">能力画像 + 参数硬匹配 + 双向选择，全流程留痕</p>
+    <div class="flow-steps">
+      <div class="flow-step"><span class="fno">STEP 1</span><b>供应商建能力画像</b><p>登记材料、工艺、精度、设备、产能与认证，完整度 ≥80% 才进入匹配池。</p></div>
+      <div class="flow-step"><span class="fno">STEP 2</span><b>采购商提交需求单</b><p>结构化参数向导逐项填写，每项标注"硬性 / 可协商"，图纸分级可见。</p></div>
+      <div class="flow-step"><span class="fno">STEP 3</span><b>系统硬匹配 + 评分</b><p>硬性参数一票否决，通过者按五维加权评分，Top 8–15 家进入候选池。</p></div>
+      <div class="flow-step"><span class="fno">STEP 4</span><b>供应商应标报价</b><p>72 小时内响应，报价仅该采购商可见，入围后锁定、截止前 8 小时统一锁定。</p></div>
+      <div class="flow-step"><span class="fno">STEP 5</span><b>定标 · 交付 · 评价</b><p>定标记录不可篡改；分批交付按批次判定提前/准时/延迟，沉淀信誉。</p></div>
+    </div>
+  </div></div>
+
+  <div class="band band-white"><div class="home-section">
+    <h2><span class="grad-text">信任，是撮合的前提</span></h2>
+    <p class="sec-sub">链通用机制而不是口号，解决 B2B 非标交易中最贵的两个字：可信</p>
+    <div class="trust-grid">
+      <div class="tf-card">
+        <div class="tf-ico"><span class="mono" style="font-size:11px">L1·L3</span></div>
+        <b>三级信任标识</b>
+        <p>实名认证 → 资质核验 → 平台交易认证，等级公开透明，随履约表现动态升降。</p>
+      </div>
+      <div class="tf-card">
+        <div class="tf-ico">✓</div>
+        <b>权威认证核验</b>
+        <p>ISO / IATF / UL 等证书对接官方数据源核验，过期自动降权，杜绝"挂证"供应商。</p>
+      </div>
+      <div class="tf-card">
+        <div class="tf-ico">🔒</div>
+        <b>报价保密机制</b>
+        <p>报价仅本单采购商可见，候选供应商之间互不可见；入围即锁定，截止前 8 小时统一锁定。</p>
+      </div>
+      <div class="tf-card">
+        <div class="tf-ico">⇶</div>
+        <b>履约全程留痕</b>
+        <p>定标记录不可篡改；分批交付按批次判定提前 / 准时 / 延迟，沉淀为可查的信用资产。</p>
+      </div>
+    </div>
+    <div class="tf-strip">ⓘ 准入说明：平台不开放自由注册——每个账号必须挂靠真实企业（工商数据核验），且注册申请须经本企业管理员审批通过后方可登录。</div>
+  </div></div>
+  <div class="home-foot">LINKPASS V1.0 · 链通 — 非标工业品智能匹配平台 · 原型演示（数据为模拟数据）</div>
+</section>
+
+<!-- ================= 企业中心 ================= -->
+<section class="view" id="v-ent-center">
+  <div class="wide-wrap">
+    <div class="page-head">
+      <div>
+        <h2>企业中心</h2>
+        <div class="sub" id="entHeadSub">苏州汇川精密电子有限公司 · <span class="tag tag-ok">已认证 L2 资质核验</span> <span class="tag tag-gray">下次年审 2027-06-30</span></div>
+      </div>
+      <span class="doc-no" id="entDocNo">ENT-2026-0312 · 统一信用代码 91320500MA1XK2Y47Q</span>
+    </div>
+    <div class="detail-tabs" style="border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0">
+      <button class="dtab on" data-ent="basic" onclick="renderEnt('basic')">基本信息</button>
+      <button class="dtab" data-ent="security" onclick="renderEnt('security')">账号与安全</button>
+      <button class="dtab" data-ent="members" onclick="renderEnt('members')">成员与权限</button>
+      <button class="dtab" data-ent="service" onclick="renderEnt('service')">通知与客服</button>
+    </div>
+    <div class="detail-body" id="entBody" style="border-radius:0 0 var(--r) var(--r)"></div>
+  </div>
+</section>
+
+<!-- ================= 类目产品页 ================= -->
+<section class="view" id="v-category">
+  <div class="wide-wrap" id="catBody"></div>
+</section>
+
+<!-- ================= 上传新产品（其他非标） ================= -->
+<section class="view" id="v-new-product">
+  <div class="wide-wrap" style="max-width:960px">
+    <div class="page-head">
+      <div><h2>上传新产品</h2><div class="sub">「其他非标」通道 — 登记平台类目尚未覆盖的供应能力，提交审核后进入展示与匹配池</div></div>
+      <span class="doc-no">NEW-PRODUCT · 供应侧</span>
+    </div>
+    <div class="panel panel-pad" style="margin-bottom:18px">
+      <h3 style="font-size:15px;margin-bottom:14px">基本信息</h3>
+      <div class="grid2">
+        <div class="field"><label>产品名称 <span class="req">*</span></label><input type="text" id="npName" placeholder="如：耐低温特种密封接插件"></div>
+        <div class="field"><label>所属类目 <span class="req">*</span></label><select><option>其他非标（自定义）</option><option>连接器</option><option>精密结构件</option><option>特种线缆</option><option>磁性元件</option><option>屏蔽件</option></select></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>月产能</label><input type="text" placeholder="如 50,000 件"></div>
+        <div class="field"><label>最小起订量</label><input type="text" placeholder="如 200 件"></div>
+        <div class="field"><label>典型交期</label><input type="text" placeholder="如 样品 10 天 / 批量 20 天"></div>
+      </div>
+    </div>
+    <div class="panel panel-pad" style="margin-bottom:18px">
+      <h3 style="font-size:15px;margin-bottom:6px">技术参数</h3>
+      <p style="font-size:12.5px;color:var(--ink3);margin-bottom:14px">量化参数将用于与采购需求的硬匹配；标注「关键」的参数相当于供应侧的能力承诺。</p>
+      <div id="npParams">
+        <div class="param-row"><span class="pname"><input type="text" placeholder="参数名" style="width:130px;border:1px solid var(--line2);border-radius:4px;padding:7px 10px"></span>
+          <div class="pinput"><input type="text" placeholder="数值" style="width:130px"><input type="text" placeholder="单位" style="width:90px"></div>
+          <div class="req-toggle"><button class="hard" onclick="this.classList.toggle('on')">关键</button></div></div>
+      </div>
+      <button class="btn btn-sm" onclick="addParamRow()">＋ 添加参数</button>
+    </div>
+    <div class="panel panel-pad" style="margin-bottom:18px">
+      <h3 style="font-size:15px;margin-bottom:14px">图片示例</h3>
+      <div class="grid3">
+        <div class="upload-box" onclick="toast('已上传：产品主图-01.jpg（带平台水印）')">📷<br>产品主图<br><span style="font-size:11px">点击上传</span></div>
+        <div class="upload-box" onclick="toast('已上传：细节图-02.jpg')">🔍<br>细节 / 剖面图<br><span style="font-size:11px">点击上传</span></div>
+        <div class="upload-box" onclick="toast('已上传：应用场景-03.jpg')">🏭<br>应用场景图<br><span style="font-size:11px">点击上传</span></div>
+      </div>
+      <div class="hint" style="margin-top:10px;font-size:12px;color:var(--ink3)">支持 JPG / PNG / CAD 截图，最多 9 张；公开展示图自动加水印，原始图纸仅在 shortlist 后授权查看</div>
+    </div>
+    <div class="panel panel-pad" style="margin-bottom:18px">
+      <h3 style="font-size:15px;margin-bottom:14px">应用场景介绍</h3>
+      <div class="field"><label>场景描述 <span class="req">*</span></label>
+        <textarea rows="4" placeholder="说明产品解决的工况与问题，如：用于 -55℃ 极寒环境的户外通信设备互连，解决普通连接器低温脆裂导致的接触失效…"></textarea></div>
+      <div class="field"><label>适用行业标签</label>
+        <div class="chipset" id="npScenes">
+          <button class="scene-chip" onclick="this.classList.toggle('on')">通信基站</button>
+          <button class="scene-chip" onclick="this.classList.toggle('on')">新能源汽车</button>
+          <button class="scene-chip" onclick="this.classList.toggle('on')">工业自动化</button>
+          <button class="scene-chip" onclick="this.classList.toggle('on')">医疗设备</button>
+          <button class="scene-chip" onclick="this.classList.toggle('on')">航空航天</button>
+          <button class="scene-chip" onclick="this.classList.toggle('on')">储能</button>
+        </div></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn" onclick="toast('草稿已保存')">存草稿</button>
+      <button class="btn btn-primary" onclick="submitProduct()">提交审核</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 采购商壳 ================= -->
+<div class="view" id="v-buyer">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-label">采购商工作台</div>
+    <button class="side-item" data-v="b-create" onclick="go('b-create')"><span class="ico">✎</span>创建需求单</button>
+    <button class="side-item" data-v="b-candidates" onclick="go('b-candidates')"><span class="ico">◎</span>候选供应商</button>
+    <button class="side-item" data-v="b-compare" onclick="go('b-compare')"><span class="ico">⇄</span>方案对比</button>
+    <button class="side-item" data-v="b-archive" onclick="go('b-archive')"><span class="ico">▤</span>采购档案</button>
+    <button class="side-item" data-v="b-im" onclick="go('b-im')"><span class="ico">✉</span>站内沟通</button>
+  </aside>
+  <main class="main">
+
+    <!-- 需求单创建向导 -->
+    <section class="view" id="v-b-create">
+      <div class="page-head">
+        <div><h2>创建需求单</h2><div class="sub">结构化参数是精准匹配的前提 — 硬性参数将用于一票否决式筛选</div></div>
+        <span class="doc-no">DRAFT · RFQ-2026-0114</span>
+      </div>
+      <div class="wizard">
+        <div class="wiz-steps" id="wizSteps"></div>
+        <div>
+          <div class="panel panel-pad" id="wizBody"></div>
+          <div class="wiz-foot">
+            <button class="btn" id="wizPrev" onclick="wizNav(-1)">← 上一步</button>
+            <div style="display:flex;gap:10px">
+              <button class="btn" onclick="toast('草稿已保存')">存草稿</button>
+              <button class="btn btn-primary" id="wizNext" onclick="wizNav(1)">下一步 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 候选供应商 -->
+    <section class="view" id="v-b-candidates">
+      <div class="page-head">
+        <div><h2>候选供应商</h2><div class="sub">需求单 <span class="mono">RFQ-2026-0092</span> · 高速板对板连接器定制 · 需求量 50,000 件</div></div>
+        <span class="doc-no">候选池生成于 2026-10-12 14:32（提交后 22 秒）</span>
+      </div>
+      <div class="match-bar">
+        <div class="mb-item"><b>9</b><span>匹配候选（家）</span></div>
+        <div class="mb-item"><b>6</b><span>已应标</span></div>
+        <div class="mb-item"><b id="shortlistCount">2</b><span>已入围 shortlist</span></div>
+        <div class="mb-grow"></div>
+        <div class="mb-item"><span>距应标截止（前 8 小时锁定报价）</span><span class="countdown" id="cd1">--:--:--</span></div>
+      </div>
+      <div class="notice notice-blue" style="margin-bottom:18px">ⓘ 已按<strong>匹配度评分</strong>排序（硬匹配一票否决已过滤 37 家）。候选不足时系统会给出参数放宽建议——本单无需放宽。</div>
+      <div class="sort-bar">
+        <span class="lbl">排序：</span>
+        <button class="sort-opt on" data-sort="score" onclick="sortSup('score',this)">匹配度</button>
+        <button class="sort-opt" data-sort="credit" onclick="sortSup('credit',this)">信誉分</button>
+        <button class="sort-opt" data-sort="price" onclick="sortSup('price',this)">报价</button>
+        <button class="sort-opt" data-sort="lead" onclick="sortSup('lead',this)">交期</button>
+        <span style="flex:1"></span>
+        <span class="lbl">已选 <b id="cmpCount" class="mono">0</b>/4 家对比</span>
+        <button class="btn btn-primary btn-sm" onclick="goCompare()">进入方案对比 →</button>
+      </div>
+      <div id="supList"></div>
+    </section>
+
+    <!-- 供应商详情 -->
+    <section class="view" id="v-b-detail">
+      <div class="page-head">
+        <div><button class="btn btn-sm" onclick="go('b-candidates')">← 返回候选列表</button></div>
+        <span class="doc-no" id="detailDocNo"></span>
+      </div>
+      <div id="detailWrap"></div>
+    </section>
+
+    <!-- 方案对比 -->
+    <section class="view" id="v-b-compare">
+      <div class="page-head">
+        <div><h2>方案对比</h2><div class="sub">需求单 <span class="mono">RFQ-2026-0092</span> · 参数响应逐项对照，偏离项红色高亮，最优值绿色标注</div></div>
+        <span class="private-flag">🔒 报价数据仅你可见 · 不进入任何公开/共享视图</span>
+      </div>
+      <div class="panel cmp-wrap" id="cmpWrap"></div>
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn" onclick="toast('已导出对比表 PDF')">导出对比表</button>
+      </div>
+    </section>
+
+    <!-- 采购档案 -->
+    <section class="view" id="v-b-archive">
+      <div class="page-head">
+        <div><h2>采购档案</h2><div class="sub">定标记录不可篡改 · 长期留档，支持检索与导出</div></div>
+        <div style="display:flex;gap:10px">
+          <input type="text" placeholder="按供应商 / 类目 / 单号检索" style="border:1px solid var(--line2);border-radius:4px;padding:8px 12px;width:240px">
+          <button class="btn" onclick="toast('已导出采购档案 Excel')">导出</button>
+        </div>
+      </div>
+      <h3 style="font-size:15px;margin-bottom:10px">定标记录</h3>
+      <div class="panel" style="margin-bottom:28px">
+        <table class="tbl">
+          <thead><tr><th>需求单号</th><th>类目</th><th>中选供应商</th><th>成交价格</th><th>定标时间</th><th>操作人</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">RFQ-2026-0092</td><td>连接器 / 板对板</td><td>苏州精连电子有限公司</td><td class="mono">¥2.85/件 · 批量价</td><td class="mono">2026-10-15 16:40</td><td>王晓峰</td><td><span class="tag tag-blue">交付中</span></td></tr>
+            <tr><td class="mono">RFQ-2026-0071</td><td>连接器 / 线对板</td><td>东莞联创精密五金</td><td class="mono">¥1.20/件 · 阶梯价</td><td class="mono">2026-09-28 11:05</td><td>王晓峰</td><td><span class="tag tag-ok">已完成</span></td></tr>
+            <tr><td class="mono">RFQ-2026-0058</td><td>精密结构件 / CNC</td><td>宁波海川机械有限公司</td><td class="mono">¥46.00/件</td><td class="mono">2026-09-10 09:22</td><td>李婷</td><td><span class="tag tag-ok">已完成</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 style="font-size:15px;margin-bottom:10px">交付履约记录 <span style="font-weight:400;font-size:12.5px;color:var(--ink3)">（分批交付按批次判定）</span></h3>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>需求单号</th><th>供应商</th><th>批次</th><th>要求交货日期</th><th>实际交付日期</th><th>判定</th><th>确认状态</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">RFQ-2026-0092</td><td>苏州精连电子</td><td class="mono">批次 1/3 · 20,000件</td><td class="mono">2026-10-20</td><td class="mono">2026-10-18</td><td><span class="tag tag-ok">提前 2 天</span></td><td><span class="tag tag-ok">已确认</span></td></tr>
+            <tr><td class="mono">RFQ-2026-0092</td><td>苏州精连电子</td><td class="mono">批次 2/3 · 20,000件</td><td class="mono">2026-10-28</td><td class="mono">—</td><td><span class="tag tag-gray">待交付</span></td><td>—</td></tr>
+            <tr><td class="mono">RFQ-2026-0071</td><td>东莞联创精密</td><td class="mono">批次 1/1 · 30,000件</td><td class="mono">2026-10-08</td><td class="mono">2026-10-11</td><td><span class="tag tag-bad">延迟 3 天</span></td><td><span class="tag tag-ok">已确认</span></td></tr>
+            <tr><td class="mono">RFQ-2026-0058</td><td>宁波海川机械</td><td class="mono">批次 1/2 · 500件</td><td class="mono">2026-09-25</td><td class="mono">2026-09-25</td><td><span class="tag tag-blue">准时</span></td><td><span class="tag tag-ok">已确认</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- IM -->
+    <section class="view" id="v-b-im">
+      <div class="page-head">
+        <div><h2>站内沟通</h2><div class="sub">会话由「发起沟通」动态建立——发起几家就显示几个会话；达成合作意向前，手机号 / 微信号自动脱敏</div></div>
+        <span class="doc-no">会话与需求单关联归档</span>
+      </div>
+      <div class="im-wrap">
+        <div class="im-list" id="imList"></div>
+        <div class="im-chat">
+          <div class="im-msgs" id="imMsgs"></div>
+          <div class="im-input">
+            <input type="text" id="imInput" placeholder="输入消息…（手机号/微信号将自动打码）" onkeydown="if(event.key==='Enter')sendMsg()">
+            <button class="btn btn-primary" onclick="sendMsg()">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<!-- ================= 供应商壳 ================= -->
+<div class="view" id="v-supplier">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-label">供应商工作台</div>
+    <button class="side-item" data-v="s-dash" onclick="go('s-dash')"><span class="ico">▦</span>应标工作台</button>
+    <button class="side-item" data-v="s-profile" onclick="go('s-profile')"><span class="ico">◈</span>能力画像</button>
+    <button class="side-item" data-v="s-certs" onclick="go('s-certs')"><span class="ico">✓</span>认证资质</button>
+    <button class="side-item" data-v="s-delivery" onclick="go('s-delivery')"><span class="ico">⇶</span>交付登记</button>
+  </aside>
+  <main class="main">
+
+    <!-- 应标工作台 -->
+    <section class="view" id="v-s-dash">
+      <div class="page-head">
+        <div><h2>应标工作台</h2><div class="sub">苏州精连电子有限公司 · 本周推送额度 14/20（响应质量良好，额度已上浮）</div></div>
+        <span class="doc-no" id="pfDashPct">画像完整度 92% · 可接收推送</span>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-stat"><div class="n" style="color:var(--blue)">3</div><div class="t">待响应推送</div></div>
+        <div class="dash-stat"><div class="n">5</div><div class="t">应标中</div></div>
+        <div class="dash-stat"><div class="n" style="color:var(--ok)">2</div><div class="t">已入围 / 中标</div></div>
+        <div class="dash-stat"><div class="n">96.4%</div><div class="t">交付准时率（按批次）</div></div>
+      </div>
+
+      <h3 style="font-size:15px;margin-bottom:12px">待响应推送</h3>
+
+      <div class="push-card">
+        <div class="push-head">
+          <div>
+            <h3>高速板对板连接器定制 <span class="tol">0.4mm pitch</span> <span class="tol">±0.05mm</span> <span class="tag tag-blue">高真实性 · 含目标报价</span></h3>
+            <div style="font-size:12.5px;color:var(--ink3);margin-top:4px" class="mono">RFQ-2026-0092 · 华东某智能制造企业（已认证 L2）· 需求量 50,000 件</div>
+          </div>
+          <div style="text-align:right"><div class="countdown" style="color:var(--blue)" id="cd2">--:--:--</div><div style="font-size:11.5px;color:var(--ink3)">距应标截止</div></div>
+        </div>
+        <div class="match-points">✓ 匹配点说明：您的<b>注塑工艺</b>与 <b>±0.05mm 精度</b>符合要求；<b>PA66/PBT 材料体系</b>覆盖；<b>UL 认证</b>满足环境性能条款。匹配度 <b>94/100</b>，硬参数 12/12 通过。</div>
+        <div class="push-foot">
+          <div class="ver-history">报价仅该采购商可见 · 截止前 8 小时统一锁定</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="openModal('modal-decline')">放弃</button>
+            <button class="btn btn-sm" onclick="toast('澄清问题已发送，问答对所有候选供应商可见')">澄清提问</button>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-bid')">提交应标方案</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="push-card locked">
+        <div class="push-head">
+          <div>
+            <h3>新能源汽车高压连接器壳体 <span class="tol">IP67</span> <span class="tol">PA66-GF30</span></h3>
+            <div style="font-size:12.5px;color:var(--ink3);margin-top:4px" class="mono">RFQ-2026-0101 · 华中某汽车零部件企业（已认证 L3）· 需求量 120,000 件</div>
+          </div>
+          <div style="text-align:right"><div class="countdown" style="color:var(--blue)" id="cd3">--:--:--</div><div style="font-size:11.5px;color:var(--ink3)">距应标截止</div></div>
+        </div>
+        <div class="match-points">✓ 匹配点说明：<b>IATF16949</b> 认证满足车规硬性要求；<b>GF30 注塑</b>产能利用率 68%，可承接 12 万件月产能。匹配度 <b>88/100</b>。</div>
+        <div class="push-foot">
+          <div class="ver-history">V1 ¥3.10/件 → V2 ¥2.98/件（10-14 修改）· 尚未入围，仍可修改</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="openModal('modal-bid')">修改应标方案（V3）</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size:15px;margin:22px 0 12px">应标中 / 已入围</h3>
+      <div class="push-card" style="border-left-color:var(--ok)">
+        <div class="push-head">
+          <div>
+            <h3>高速板对板连接器定制 <span class="tag tag-ok">已入围 shortlist · 报价已锁定</span></h3>
+            <div style="font-size:12.5px;color:var(--ink3);margin-top:4px" class="mono">RFQ-2026-0092 · 当前报价 ¥2.85/件（批量阶梯价）· 锁定于 2026-10-15 16:40 采购商确认候选时</div>
+          </div>
+        </div>
+        <div class="notice notice-ok" style="margin:10px 0 0">✓ 采购商已确认贵司为候选，图纸查看权限已解锁，可进入深度沟通（站内 IM / 视频会议）。</div>
+      </div>
+    </section>
+
+    <!-- 能力画像 -->
+    <section class="view" id="v-s-profile">
+      <div class="page-head">
+        <div><h2>能力画像</h2><div class="sub">你登记的是"能做什么"，不是"有什么现货" — 画像决定你能收到什么需求</div></div>
+        <span class="doc-no" id="pfUpdated">最近更新 2026-09-30 · 下次年审 2027-09-30</span>
+      </div>
+      <div class="profile-grid">
+        <div class="panel panel-pad">
+          <div class="field"><label>主营类目 <span class="req">*</span> <span style="font-weight:400;color:var(--ink3);font-size:12px">（点击选择 / 取消）</span></label>
+            <div class="chipset" id="pfCats"></div>
+          </div>
+          <div class="field"><label>可加工材料 <span class="req">*</span></label>
+            <div class="chipset" id="pfMats"></div>
+          </div>
+          <div class="field"><label>工艺能力 <span class="req">*</span></label>
+            <div class="chipset" id="pfCrafts"></div>
+          </div>
+          <div class="grid3">
+            <div class="field"><label>精度范围（公差）<span class="req">*</span></label><input type="text" id="pfPrecision" value="±0.03 mm" oninput="markPfDirty()"><div class="hint">量化字段，用于硬匹配</div></div>
+            <div class="field"><label>最小针距</label><input type="text" id="pfPitch" value="0.35 mm" oninput="markPfDirty()"></div>
+            <div class="field"><label>最小起订量</label><input type="text" id="pfMoq" value="500 件" oninput="markPfDirty()"></div>
+            <div class="field"><label>月产能 <span class="req">*</span></label><input type="text" id="pfCapacity" value="1,200,000 件" oninput="markPfDirty()"></div>
+            <div class="field"><label>当前产能利用率</label><input type="text" id="pfUtil" value="72 %" oninput="markPfDirty()"></div>
+            <div class="field"><label>典型交期</label><input type="text" id="pfLead" value="样品 7 天 / 批量 15 天" oninput="markPfDirty()"></div>
+          </div>
+          <div class="field"><label>关键设备清单 <span class="req">*</span> <span style="font-weight:400;color:var(--ink3);font-size:12px">（能力真实性佐证，支持上传设备照片）</span></label>
+            <table class="tbl">
+              <thead><tr><th>设备</th><th>品牌 / 型号</th><th>数量</th><th>加工范围</th><th>照片</th></tr></thead>
+              <tbody>
+                <tr><td>精密注塑机</td><td class="mono">FANUC ROBOSHOT α-S50iA</td><td class="mono">12</td><td class="mono">30–50T · ±0.02mm</td><td><span class="tag tag-ok">已上传</span></td></tr>
+                <tr><td>高速冲床</td><td class="mono">KYORI ANEX-45</td><td class="mono">6</td><td class="mono">端子冲压 · 800spm</td><td><span class="tag tag-ok">已上传</span></td></tr>
+                <tr><td>电镀线</td><td class="mono">自制连续镀</td><td class="mono">2</td><td class="mono">镀金 0.05–1.0μm</td><td><span class="tag tag-warn">待补充</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center">
+            <span class="tag tag-warn" id="pfDirty" style="display:none;margin-right:auto">● 有未保存的修改</span>
+            <button class="btn" onclick="toast('已保存为草稿')">存草稿</button>
+            <button class="btn btn-primary" onclick="saveProfile()">保存画像</button>
+          </div>
+        </div>
+        <div>
+          <div class="rail-card">
+            <div style="font-size:13px;font-weight:700;margin-bottom:8px">画像完整度</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:8px"><span class="mono" style="font-size:30px;font-weight:600;color:var(--blue)" id="pfPct">92</span><span style="color:var(--ink3);font-size:12.5px">/ 100 · ≥80 可接收推送</span></div>
+            <div class="progress"><i id="pfBar" style="width:92%"></i></div>
+            <div style="font-size:12px;color:var(--ink3);margin-top:10px" id="pfTodo">待补充：电镀线设备照片（+4%）、医疗行业资质（+4%）</div>
+          </div>
+          <div class="rail-card" style="position:static">
+            <div style="font-size:13px;font-weight:700;margin-bottom:10px">预计可匹配需求类型 <span style="font-weight:400;font-size:11px;color:var(--ink3)">（保存后按画像实时更新）</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px" id="pfMatch"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 认证资质 -->
+    <section class="view" id="v-s-certs">
+      <div class="page-head">
+        <div><h2>认证资质</h2><div class="sub">证书对接官方数据源核验，过期自动降权 — 认证是采购商筛选你的硬条件</div></div>
+        <button class="btn btn-primary" onclick="toast('请上传证书扫描件与编号，核验约 1–3 个工作日')">＋ 上传新认证</button>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>认证</th><th>证书编号</th><th>核验方式</th><th>有效期至</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td><b>ISO 9001</b> 质量管理体系</td><td class="mono">CN-QMS-2024-18842</td><td>认证机构数据库核验</td><td class="mono">2027-06-30</td><td><span class="tag tag-ok">有效 · 已核验</span></td></tr>
+            <tr><td><b>IATF 16949</b> 汽车行业体系</td><td class="mono">IATF-0441207</td><td>认证机构数据库核验</td><td class="mono">2027-03-15</td><td><span class="tag tag-ok">有效 · 已核验</span></td></tr>
+            <tr><td><b>UL</b> 产品安全认证</td><td class="mono">UL-E502198</td><td>UL 官网在线核验</td><td class="mono">长期</td><td><span class="tag tag-ok">有效 · 已核验</span></td></tr>
+            <tr><td><b>RoHS / REACH</b> 环保报告</td><td class="mono">SGS-24-R-08812</td><td>人工核验（SGS 报告）</td><td class="mono">2026-12-01</td><td><span class="tag tag-warn">临期 · 45 天后到期</span></td></tr>
+            <tr><td><b>高新技术企业</b></td><td class="mono">GR202432008765</td><td>政务公示数据核验</td><td class="mono">2027-11-20</td><td><span class="tag tag-ok">有效 · 已核验</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 交付登记 -->
+    <section class="view" id="v-s-delivery">
+      <div class="page-head">
+        <div><h2>交付登记</h2><div class="sub">分批交付按批次逐笔登记 · 采购商确认后生效 · 准时率计入信誉分并向所有采购商公开</div></div>
+        <span class="doc-no">RFQ-2026-0092 · 要求交货日期分 3 批</span>
+      </div>
+      <div class="panel">
+        <table class="tbl">
+          <thead><tr><th>批次</th><th>数量</th><th>要求交货日期</th><th>实际交付日期</th><th>凭证</th><th>判定</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="mono">批次 1/3</td><td class="mono">20,000 件</td><td class="mono">2026-10-20</td><td class="mono">2026-10-18</td>
+              <td><span class="tag tag-ok">送货单已传</span></td><td><span class="tag tag-ok">提前 2 天</span></td>
+              <td><span style="font-size:12.5px;color:var(--ok)">✓ 采购商已确认</span></td>
+            </tr>
+            <tr>
+              <td class="mono">批次 2/3</td><td class="mono">20,000 件</td><td class="mono">2026-10-28</td>
+              <td><input type="date" id="batchDate" style="border:1px solid var(--line2);border-radius:4px;padding:6px 8px;font-family:var(--mono)"></td>
+              <td><button class="btn btn-sm" onclick="toast('送货单/物流凭证已上传')">上传凭证</button></td>
+              <td id="batchJudge"><span class="tag tag-gray">待登记</span></td>
+              <td><button class="btn btn-primary btn-sm" onclick="registerBatch()">登记交付</button></td>
+            </tr>
+            <tr>
+              <td class="mono">批次 3/3</td><td class="mono">10,000 件</td><td class="mono">2026-11-05</td>
+              <td class="mono" style="color:var(--ink3)">—</td><td>—</td><td><span class="tag tag-gray">未开始</span></td><td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notice notice-blue" style="margin-top:16px">ⓘ 登记后由采购商核对确认；如对日期有异议，任一方可发起申诉，平台按凭证仲裁。</div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<!-- ================= 应标弹窗 ================= -->
+<div class="modal-mask" id="modal-bid">
+  <div class="modal">
+    <div class="modal-head"><h3>提交应标方案 · RFQ-2026-0092</h3><button class="btn btn-sm" onclick="closeModal('modal-bid')">✕</button></div>
+    <div class="modal-body">
+      <div class="notice notice-warn">🔒 <div><strong>报价保密：</strong>你的报价与方案仅该需求单采购商可见，其他候选供应商与其他采购商不可见。<strong>修改规则：</strong>被确认为候选前可任意修改（保留版本历史）；确认为候选后锁定；截止前 8 小时所有报价统一锁定。</div></div>
+      <div class="field"><label>技术方案说明 <span class="req">*</span></label>
+        <textarea rows="4">基于现有 0.4mm 高速背板平台改型：端子结构优化至 5,000 次插拔，插损 -1.2dB @ 8GHz，LCP 材料满足回流焊 260℃。</textarea>
+      </div>
+      <div class="field"><label>关键参数逐项响应 <span class="req">*</span></label>
+        <table class="tbl">
+          <thead><tr><th>需求参数</th><th>要求</th><th>响应</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>额定电流</td><td class="mono">≥ 3A</td><td><span class="tag tag-ok">满足</span></td><td class="mono">3.5A</td></tr>
+            <tr><td>插拔寿命</td><td class="mono">≥ 5,000 次</td><td><span class="tag tag-ok">满足</span></td><td class="mono">5,000 次（端子改型后）</td></tr>
+            <tr><td>工作温度</td><td class="mono">-40 ~ +125℃</td><td><span class="tag tag-ok">满足</span></td><td class="mono">LCP 体系</td></tr>
+            <tr><td>接触电阻</td><td class="mono">≤ 30mΩ</td><td><span class="tag tag-warn">偏离</span></td><td class="mono">≤ 35mΩ（可评估镀金加厚至 0.8μm 达成 30mΩ，成本 +3%）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>报价（含税）<span class="req">*</span> <span class="private-flag" style="margin-left:4px">🔒 仅采购商可见</span></label>
+          <div class="tier-row"><input type="number" value="3.20"><span style="font-size:12.5px;color:var(--ink3)">元/件 · 样品 100 件起</span></div>
+          <div class="tier-row"><input type="number" value="2.98"><span style="font-size:12.5px;color:var(--ink3)">元/件 · ≥ 20,000 件</span></div>
+          <div class="tier-row"><input type="number" value="2.85"><span style="font-size:12.5px;color:var(--ink3)">元/件 · ≥ 50,000 件</span></div>
+        </div>
+        <div>
+          <div class="field"><label>交期承诺 <span class="req">*</span></label><input type="text" value="样品 7 天 / 批量 15 天（分批：10-20 / 10-28 / 11-05）"></div>
+          <div class="field"><label>付款方式</label><select><option>30% 预付 + 70% 发货前</option><option>月结 30 天</option><option>货到付款</option></select></div>
+          <div class="field"><label>引用历史案例</label><select><option>CASE-0117 华为基站背板连接器（5G，0.4mm）</option><option>CASE-0098 服务器高速连接器</option></select></div>
+        </div>
+      </div>
+      <div class="ver-history" style="margin-top:4px">版本历史：V1 ¥3.10/件（10-12 14:55）→ V2 ¥2.98/件（10-14 09:20）→ 本次提交将保存为 V3</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modal-bid')">取消</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-bid');toast('应标方案 V3 已提交，报价仅该采购商可见')">提交应标（V3）</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 放弃原因弹窗 ================= -->
+<div class="modal-mask" id="modal-decline">
+  <div class="modal" style="width:480px">
+    <div class="modal-head"><h3>放弃应标 · 请选择原因</h3><button class="btn btn-sm" onclick="closeModal('modal-decline')">✕</button></div>
+    <div class="modal-body">
+      <div class="notice notice-blue">ⓘ 放弃原因将反哺匹配模型，让后续推送更准，不影响你的信誉分。</div>
+      <div class="chipset" id="declineChips">
+        <button class="chip">产能不足</button><button class="chip">精度达不到</button><button class="chip">价格不匹配</button><button class="chip">需求不清晰</button><button class="chip">交期无法满足</button><button class="chip">其他</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('modal-decline')">取消</button>
+      <button class="btn btn-primary" onclick="closeModal('modal-decline');toast('已放弃该需求，感谢反馈')">确认放弃</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* ================= 数据 ================= */
+const SUPPLIERS = [
+  {id:'S1',name:'苏州精连电子有限公司',score:94,trust:'L3',credit:4.8,price:2.85,leadDays:15,
+   certs:['ISO9001','IATF16949','UL','RoHS'],crafts:'精密注塑 · 高速冲压 · 电镀 · 自动组装',
+   materials:'PA66 / PBT / LCP / 磷青铜',precision:'±0.03mm',capacity:'120万件/月 · 利用率72%',
+   resp:'2小时内',cases:23,onTime:{early:12,on:76,late:2},status:'已应标',shortlisted:true,
+   quote:[['样品 100件','¥3.20/件'],['≥20,000件','¥2.98/件'],['≥50,000件','¥2.85/件']],
+   params:{current:['满足','3.5A'],life:['满足','5,000次'],temp:['满足','-40~+125℃'],res:['偏离','≤35mΩ（可加厚镀金达成）']},
+   region:'江苏 · 苏州',years:12,deals:41},
+  {id:'S2',name:'东莞联创精密五金',score:91,trust:'L3',credit:4.6,price:2.62,leadDays:18,
+   certs:['ISO9001','UL','RoHS'],crafts:'高速冲压 · 注塑 · 组装',
+   materials:'PA66 / 黄铜 / 磷青铜',precision:'±0.05mm',capacity:'200万件/月 · 利用率81%',
+   resp:'4小时内',cases:31,onTime:{early:8,on:70,late:9},status:'已应标',shortlisted:true,
+   quote:[['样品 100件','¥2.95/件'],['≥20,000件','¥2.78/件'],['≥50,000件','¥2.62/件']],
+   params:{current:['满足','3.2A'],life:['满足','5,000次'],temp:['满足','-40~+125℃'],res:['满足','≤28mΩ']},
+   region:'广东 · 东莞',years:15,deals:57},
+  {id:'S3',name:'深圳华迅连接技术',score:88,trust:'L2',credit:4.7,price:3.40,leadDays:12,
+   certs:['ISO9001','UL','CE'],crafts:'精密注塑 · LCP 成型 · 测试',
+   materials:'LCP / PA9T / 磷青铜',precision:'±0.02mm',capacity:'60万件/月 · 利用率55%',
+   resp:'1小时内',cases:17,onTime:{early:15,on:80,late:1},status:'已应标',shortlisted:false,
+   quote:[['样品 50件','¥3.90/件'],['≥20,000件','¥3.55/件'],['≥50,000件','¥3.40/件']],
+   params:{current:['满足','4.0A'],life:['满足','6,000次'],temp:['满足','-55~+150℃'],res:['满足','≤25mΩ']},
+   region:'广东 · 深圳',years:8,deals:23},
+  {id:'S4',name:'宁波海川机械有限公司',score:85,trust:'L2',credit:4.4,price:2.40,leadDays:22,
+   certs:['ISO9001'],crafts:'注塑 · 冲压',
+   materials:'PBT / 黄铜',precision:'±0.08mm',capacity:'150万件/月 · 利用率64%',
+   resp:'8小时内',cases:12,onTime:{early:5,on:78,late:12},status:'已应标',shortlisted:false,
+   quote:[['样品 100件','¥2.80/件'],['≥50,000件','¥2.40/件']],
+   params:{current:['满足','3.0A'],life:['偏离','3,000次'],temp:['满足','-40~+105℃'],res:['满足','≤30mΩ']},
+   region:'浙江 · 宁波',years:10,deals:19},
+  {id:'S5',name:'苏州恒润电子材料',score:82,trust:'L1',credit:4.2,price:3.05,leadDays:14,
+   certs:['ISO9001','RoHS'],crafts:'注塑 · 组装',
+   materials:'PA66 / PBT',precision:'±0.05mm',capacity:'80万件/月 · 利用率70%',
+   resp:'6小时内',cases:8,onTime:{early:6,on:82,late:9},status:'待响应',shortlisted:false,
+   quote:null,region:'江苏 · 苏州',years:6,deals:9},
+  {id:'S6',name:'惠州安泰连接器厂',score:79,trust:'L2',credit:4.0,price:2.30,leadDays:25,
+   certs:['ISO9001'],crafts:'冲压 · 注塑',
+   materials:'PA66 / 黄铜',precision:'±0.08mm',capacity:'180万件/月 · 利用率58%',
+   resp:'12小时内',cases:15,onTime:{early:4,on:74,late:15},status:'已放弃',shortlisted:false,
+   quote:null,region:'广东 · 惠州',years:11,deals:14},
+];
+const PARAM_ROWS = [
+  ['额定电流 ≥ 3A（硬性）','current'],['插拔寿命 ≥ 5,000 次（硬性）','life'],
+  ['工作温度 -40~+125℃（硬性）','temp'],['接触电阻 ≤ 30mΩ（可协商）','res'],
+];
+const state = { role:'buyer', view:'home', sort:'score', compare:new Set(), shortlist:new Set(['S1','S2']), detailId:null, catKey:'connector', chats:{}, activeChat:null, entProfile:null, entTab:'basic' };
+
+/* ================= 路由 ================= */
+const TOPNAV = {
+  buyer:[['b-create','创建需求单'],['b-candidates','候选供应商'],['b-compare','方案对比'],['b-archive','采购档案'],['b-im','站内沟通']],
+  supplier:[['s-dash','应标工作台'],['s-profile','能力画像'],['s-certs','认证资质'],['s-delivery','交付登记']],
+};
+/* ================= 路由 + 导航历史 ================= */
+const nav = { stack:[], idx:-1 };
+function go(view, opts){
+  opts = opts || {};
+  state.view = view;
+  /* 记录历史（回退/前进触发的跳转不重复入栈；连续相同视图去重） */
+  if(!opts.fromNav){
+    const last = nav.stack[nav.idx];
+    if(!last || last.view!==view || last.role!==state.role){
+      nav.stack = nav.stack.slice(0, nav.idx+1);
+      nav.stack.push({ role: state.role, view });
+      nav.idx++;
+    }
+  }
+  updateNavBtns();
+  document.querySelectorAll('body > .view').forEach(v=>v.classList.remove('show'));
+  const bv = document.getElementById('v-'+view);
+  if(bv && bv.parentElement===document.body){
+    bv.classList.add('show');
+    if(view==='ent-center') loadEntProfile();
+    renderTopnav(); window.scrollTo(0,0); return;
+  }
+  const shell = state.role==='buyer' ? 'v-buyer' : 'v-supplier';
+  document.getElementById(shell).classList.add('show');
+  document.querySelectorAll('#'+shell+' .main > .view').forEach(v=>v.classList.remove('show'));
+  const t = document.getElementById('v-'+view);
+  if(t) t.classList.add('show');
+  if(view==='b-compare') renderCompare();
+  if(view==='b-im') renderIM();
+  document.querySelectorAll('#'+shell+' .side-item').forEach(b=>b.classList.toggle('on', b.dataset.v===view));
+  renderTopnav();
+  window.scrollTo(0,0);
+}
+function updateNavBtns(){
+  const b = document.getElementById('navBack'), f = document.getElementById('navFwd');
+  if(!b || !f) return;
+  b.disabled = nav.idx <= 0;
+  f.disabled = nav.idx >= nav.stack.length - 1;
+}
+function applyNavEntry(e){
+  if(e.role !== state.role){
+    state.role = e.role;
+    document.getElementById('rs-buyer').classList.toggle('on', e.role==='buyer');
+    document.getElementById('rs-supplier').classList.toggle('on', e.role==='supplier');
+  }
+  go(e.view, { fromNav:true });
+}
+function navBack(){ if(nav.idx > 0){ nav.idx--; applyNavEntry(nav.stack[nav.idx]); } }
+function navFwd(){ if(nav.idx < nav.stack.length - 1){ nav.idx++; applyNavEntry(nav.stack[nav.idx]); } }
+function entry(role, view){
+  setRole(role);
+  go(view);
+}
+function renderTopnav(){
+  const nav = document.getElementById('topnav');
+  if(state.view==='home'){ nav.innerHTML=''; return; }
+  nav.innerHTML = TOPNAV[state.role].map(([v,l])=>
+    `<button class="${state.view===v?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
+}
+function setRole(role){
+  state.role = role;
+  document.getElementById('rs-buyer').classList.toggle('on', role==='buyer');
+  document.getElementById('rs-supplier').classList.toggle('on', role==='supplier');
+  go(role==='buyer' ? 'b-create' : 's-dash');
+}
+
+/* ================= 登录 / 注册（对接真实后端 Express :3000） ================= */
+const API_BASE = 'http://localhost:3000/api';
+async function apiPost(path, body){
+  let r;
+  const headers = { 'Content-Type':'application/json' };
+  const tk = localStorage.getItem('lt_token');
+  if(tk) headers['Authorization'] = 'Bearer ' + tk;
+  try{
+    r = await fetch(API_BASE + path, { method:'POST', headers, body: JSON.stringify(body) });
+  }catch(e){
+    throw new Error('无法连接后端服务（请先启动 4.后端开发：npm run dev）');
+  }
+  const d = await r.json().catch(()=>({ message:'服务响应异常' }));
+  if(!r.ok) throw new Error(d.message || ('请求失败 ' + r.status));
+  return d;
+}
+
+function authTab(t){
+  document.getElementById('authPending').style.display = 'none';
+  document.getElementById('tabLogin').classList.toggle('on', t==='login');
+  document.getElementById('tabRegister').classList.toggle('on', t==='register');
+  document.getElementById('authFormLogin').style.display = t==='login' ? '' : 'none';
+  document.getElementById('authFormRegister').style.display = t==='register' ? '' : 'none';
+  document.getElementById('authTitle').textContent = t==='login' ? '登录链通' : '注册申请';
+}
+
+async function doLogin(){
+  const ent = document.getElementById('loginEnt').value.trim();
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPwd').value;
+  if(!ent || !u || !p){ toast('请填写企业名称、账户与密码', false); return; }
+  try{
+    const res = await apiPost('/auth/login', { enterpriseName: ent, account: u, password: p });
+    localStorage.setItem('lt_token', res.data.token);
+    enterPlatform(`登录成功 · ${res.data.enterprise.name}`, res.data);
+  }catch(e){
+    /* 待审批 / 已驳回 / 密码错误 / 企业名不匹配等，由后端返回真实原因 */
+    toast(e.message, false);
+  }
+}
+
+async function doRegister(){
+  const f = {
+    enterpriseName: document.getElementById('regEnt').value.trim(),
+    realName:       document.getElementById('regName').value.trim(),
+    department:     document.getElementById('regDept').value.trim(),
+    position:       document.getElementById('regPos').value.trim(),
+    account:        document.getElementById('regAccount').value.trim(),
+    password:       document.getElementById('regPwd').value,
+  };
+  const pwd2 = document.getElementById('regPwd2').value;
+  if(!f.enterpriseName || !f.realName || !f.department || !f.position || !f.account || !f.password){
+    toast('请完整填写所有必填项', false); return;
+  }
+  if(f.password !== pwd2){ toast('两次输入的密码不一致', false); return; }
+  try{
+    const res = await apiPost('/auth/register', f);
+    if(res.data.needApproval){
+      /* 非首位成员：进入待审批状态（审批由企业管理员在平台内完成） */
+      document.getElementById('authFormRegister').style.display = 'none';
+      document.getElementById('authPending').style.display = '';
+      toast(res.message);
+    }else{
+      /* 企业首位成员：自动成为管理员，直接可登录 */
+      toast(res.message);
+      authTab('login');
+      document.getElementById('loginEnt').value = f.enterpriseName;
+      document.getElementById('loginUser').value = f.account;
+    }
+  }catch(e){
+    toast(e.message, false);
+  }
+}
+
+function demoApprove(){
+  document.getElementById('authPending').style.display = 'none';
+  authTab('login');
+  document.getElementById('loginEnt').value = document.getElementById('regEnt').value.trim();
+  document.getElementById('loginUser').value = document.getElementById('regAccount').value.trim();
+  toast('审批通过后，请使用注册的账户与密码登录');
+}
+
+function enterPlatform(msg, info){
+  if(info && info.user){
+    /* 用真实登录用户信息更新顶栏 */
+    document.getElementById('userName').textContent = `${info.enterprise.name} · ${info.user.realName}`;
+    document.getElementById('userAvatar').textContent = (info.user.realName || '企').charAt(0);
+  }
+  document.body.classList.add('authed');
+  setRole('buyer');
+  go('home');
+  toast(msg);
+}
+function logout(){
+  localStorage.removeItem('lt_token');
+  nav.stack = []; nav.idx = -1; updateNavBtns();
+  document.body.classList.remove('authed');
+  document.querySelectorAll('body > .view').forEach(v=>v.classList.remove('show'));
+  document.getElementById('v-auth').classList.add('show');
+  authTab('login');
+  window.scrollTo(0,0);
+}
+
+/* ================= 候选列表 ================= */
+function scoreColor(s){ return s>=90?'var(--ok)':s>=82?'var(--blue)':'var(--warn)'; }
+function ringSvg(score){
+  const r=32, c=2*Math.PI*r, off=c*(1-score/100), col=scoreColor(score);
+  return `<svg width="78" height="78"><circle cx="39" cy="39" r="${r}" fill="none" stroke="#E6ECF2" stroke-width="6"/>
+  <circle cx="39" cy="39" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg>`;
+}
+function trustTag(t){ return `<span class="trust-lv trust-${t}">${t==='L3'?'L3 平台交易认证':t==='L2'?'L2 资质核验':'L1 实名认证'}</span>`; }
+function statusTag(s){
+  const m={'已应标':'tag-ok','待响应':'tag-warn','已放弃':'tag-gray'};
+  return `<span class="tag ${m[s]}">${s}</span>`;
+}
+function renderSupList(){
+  const arr=[...SUPPLIERS].sort((a,b)=>{
+    if(state.sort==='price') return (a.price||99)-(b.price||99);
+    if(state.sort==='credit') return b.credit-a.credit;
+    if(state.sort==='lead') return a.leadDays-b.leadDays;
+    return b.score-a.score;
+  });
+  document.getElementById('supList').innerHTML = arr.map(s=>`
+  <div class="sup-card ${state.shortlist.has(s.id)?'shortlisted':''}">
+    <div class="score-ring">${ringSvg(s.score)}<div class="sv"><div><b>${s.score}</b><br><span>匹配度</span></div></div></div>
+    <div class="sup-main">
+      <h3 onclick="openDetail('${s.id}')">${s.name} ${trustTag(s.trust)} ${statusTag(s.status)}
+        ${state.shortlist.has(s.id)?'<span class="tag tag-ok">已入围</span>':''}</h3>
+      <div class="sup-meta">
+        <span>精度 <b>${s.precision}</b></span><span>产能 <b>${s.capacity.split(' · ')[0]}</b></span>
+        <span>准时率 <b style="color:${s.onTime.late>8?'var(--bad)':'var(--ok)'}">${s.onTime.on+s.onTime.early}%</b></span>
+        <span>信誉 <b>${s.credit}</b></span>
+        ${s.price?`<span>报价 <b>¥${s.price}/件起</b> <span class="private-flag">🔒 仅你可见</span></span>`:'<span style="color:var(--ink3)">未报价</span>'}
+      </div>
+      <div class="sup-certs">${s.certs.map(c=>`<span class="cert-badge">✓ ${c}</span>`).join('')}
+        <span class="tol">${s.crafts.split(' · ')[0]}</span><span class="tol">${s.materials.split(' / ')[0]} 等</span></div>
+    </div>
+    <div class="sup-actions">
+      <button class="btn btn-sm" onclick="openDetail('${s.id}')">查看详情</button>
+      <button class="btn btn-sm" onclick="openChat('${s.id}')">发起沟通</button>
+      <button class="btn btn-sm ${state.shortlist.has(s.id)?'btn-primary':''}" onclick="toggleShortlist('${s.id}')">${state.shortlist.has(s.id)?'✓ 已入围':'入围 shortlist'}</button>
+      <label style="font-size:12.5px;color:var(--ink2);display:flex;gap:6px;align-items:center;justify-content:center">
+        <input type="checkbox" ${state.compare.has(s.id)?'checked':''} onchange="toggleCompare('${s.id}',this)"> 加入对比</label>
+    </div>
+  </div>`).join('');
+  document.getElementById('cmpCount').textContent = state.compare.size;
+  document.getElementById('shortlistCount').textContent = state.shortlist.size;
+}
+function sortSup(k,el){ state.sort=k; document.querySelectorAll('.sort-opt').forEach(b=>b.classList.toggle('on',b===el)); renderSupList(); }
+function toggleShortlist(id){
+  const s=SUPPLIERS.find(x=>x.id===id);
+  if(state.shortlist.has(id)){ state.shortlist.delete(id); toast(`已取消 ${s.name} 的入围`); }
+  else{
+    if(state.shortlist.size>=5){ toast('建议 shortlist 3–5 家，已取消最早入围的一家'); }
+    state.shortlist.add(id); toast(`已入围 ${s.name} · 其报价与方案已锁定，图纸权限已解锁`);
+  }
+  renderSupList();
+}
+function toggleCompare(id,el){
+  if(el.checked){ if(state.compare.size>=4){ el.checked=false; toast('最多选择 4 家对比'); return; } state.compare.add(id); }
+  else state.compare.delete(id);
+  document.getElementById('cmpCount').textContent = state.compare.size;
+}
+function goCompare(){
+  if(state.compare.size<2){ toast('请至少勾选 2 家供应商加入对比'); return; }
+  go('b-compare');
+}
+
+/* ================= 详情页 ================= */
+/* 供应商企业信息与产品示例（详情页两个补充 Tab 的数据） */
+const COMPANY_INFO = {
+  S1:{capital:'5,000 万元',staff:'300–500 人',code:'91320594MA1WCD2X8K',addr:'苏州工业园区金鸡湖大道 1355 号',scope:'精密连接器研发制造；高速冲压与电镀加工；模具设计'},
+  S2:{capital:'8,000 万元',staff:'500 人以上',code:'91441900MA53XT7B2Q',addr:'东莞市长安镇振安科技园',scope:'精密五金冲压；连接器组件；车规级注塑成型'},
+  S3:{capital:'3,000 万元',staff:'100–300 人',code:'91440300MA5EYK3P9W',addr:'深圳市宝安区西乡街道航城工业区',scope:'高频高速连接器；LCP 精密注塑；射频测试服务'},
+  DEFAULT:{capital:'2,000 万元',staff:'100–300 人',code:'91330***********',addr:'（详见营业执照，已核验）',scope:'按能力画像登记的主营业务'},
+};
+const SUP_PRODUCTS = {
+  S1:[{icon:'🔌',name:'0.4mm 高速板对板连接器',intro:'LCP 体系，8GHz 传输，5G 基站批量应用',params:['0.4mm','5,000 次','8GHz']},
+      {icon:'🚗',name:'车规高压连接器壳体',intro:'IP67 防护，-40~125℃，IATF16949 产线',params:['IP67','PA66-GF30','125℃']}],
+  S2:[{icon:'🔗',name:'大电流板对板连接器',intro:'3A 额定电流，冲压端子，成本优势显著',params:['3A','≤28mΩ','冲压']},
+      {icon:'🤖',name:'机器人耐弯折拖链线组件',intro:'1000 万次弯折寿命，PUR 护套',params:['1000万次','PUR']}],
+  S3:[{icon:'📡',name:'高频微型连接器',intro:'±0.02mm 精度，支持 40GHz 测试验证',params:['±0.02mm','40GHz','LCP']}],
+  DEFAULT:[{icon:'📦',name:'定制连接组件（案例）',intro:'按客户图纸定制的非标连接方案，可通过应标索取详细资料',params:['定制','按图加工']}],
+};
+function openDetail(id){
+  state.detailId=id; go('b-detail'); renderDetail();
+}
+function renderDetail(tab='company'){
+  const s=SUPPLIERS.find(x=>x.id===state.detailId)||SUPPLIERS[0];
+  const co=COMPANY_INFO[s.id]||COMPANY_INFO.DEFAULT;
+  const prods=SUP_PRODUCTS[s.id]||SUP_PRODUCTS.DEFAULT;
+  document.getElementById('detailDocNo').textContent = `供应商档案 · ${s.id}-2026 · 数据更新于 2026-10-14`;
+  const total=s.onTime.early+s.onTime.on+s.onTime.late;
+  const pct=k=>(s.onTime[k]/total*100).toFixed(1);
+  const tabs=[['company','企业信息'],['ability','能力画像'],['equip','设备与产能'],['cert','认证资质'],['products','产品示例'],['cases','案例'],['review','评价与交付']];
+  const bodies={
+    company:`<div class="kv-grid">
+      <div class="kv"><div class="k">企业全称</div><div class="v">${s.name}</div></div>
+      <div class="kv"><div class="k">统一信用代码</div><div class="v mono" style="font-size:12.5px">${co.code}</div></div>
+      <div class="kv"><div class="k">注册资本</div><div class="v mono">${co.capital}</div></div>
+      <div class="kv"><div class="k">成立 / 经营年限</div><div class="v">${2026-s.years} 年 · ${s.years} 年</div></div>
+      <div class="kv"><div class="k">员工规模</div><div class="v">${co.staff}</div></div>
+      <div class="kv"><div class="k">所在地区</div><div class="v">${s.region}</div></div></div>
+      <div class="kv" style="margin-top:14px"><div class="k">注册地址</div><div class="v">${co.addr}</div></div>
+      <div class="kv" style="margin-top:14px"><div class="k">主营业务范围</div><div class="v">${co.scope}</div></div>
+      <div class="notice notice-blue" style="margin-top:14px">ⓘ 工商信息已与官方数据核验一致（核验时间 2026-09-30）；联系方式在达成合作意向前脱敏。</div>`,
+    products:`<div class="prod-grid" style="grid-template-columns:repeat(2,1fr)">
+      ${prods.map(p=>`<div class="prod-card">
+        <div class="prod-img" style="height:120px"><span class="tag tag-blue pic-tag">图片示例</span>${p.icon}</div>
+        <div class="prod-body">
+          <b class="pname">${p.name}</b>
+          <div class="psup">${p.intro}</div>
+          <div class="prod-params">${p.params.map(x=>`<span class="tol">${x}</span>`).join('')}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="hint" style="margin-top:12px;font-size:12px;color:var(--ink3)">产品示例由供应商上传并经平台审核；原始图纸与详细规格书在入围 shortlist 后授权查看。</div>`,
+    ability:`<div class="kv-grid">
+      <div class="kv"><div class="k">工艺能力</div><div class="v">${s.crafts}</div></div>
+      <div class="kv"><div class="k">可加工材料</div><div class="v">${s.materials}</div></div>
+      <div class="kv"><div class="k">精度范围</div><div class="v mono">${s.precision}</div></div>
+      <div class="kv"><div class="k">最小针距</div><div class="v mono">0.35 mm</div></div>
+      <div class="kv"><div class="k">最小起订量</div><div class="v mono">500 件</div></div>
+      <div class="kv"><div class="k">行业经验</div><div class="v">${s.years} 年 · 通信/汽车/工控</div></div></div>`,
+    equip:`<div class="kv-grid">
+      <div class="kv"><div class="k">月产能</div><div class="v mono">${s.capacity.split(' · ')[0]}</div></div>
+      <div class="kv"><div class="k">当前利用率</div><div class="v mono">${s.capacity.split(' · ')[1].replace('利用率','')}</div></div>
+      <div class="kv"><div class="k">典型交期</div><div class="v mono">样品7天 / 批量${s.leadDays}天</div></div></div>
+      <table class="tbl" style="margin-top:16px"><thead><tr><th>设备</th><th>型号</th><th>数量</th><th>照片佐证</th></tr></thead>
+      <tbody><tr><td>精密注塑机</td><td class="mono">FANUC α-S50iA</td><td class="mono">12</td><td><span class="tag tag-ok">已核验</span></td></tr>
+      <tr><td>高速冲床</td><td class="mono">KYORI ANEX-45</td><td class="mono">6</td><td><span class="tag tag-ok">已核验</span></td></tr></tbody></table>`,
+    cert:`<div style="display:flex;gap:8px;flex-wrap:wrap">${s.certs.map(c=>`<span class="cert-badge" style="font-size:13px;padding:6px 12px">✓ ${c} · 已核验</span>`).join('')}</div>
+      <p style="margin-top:14px;font-size:13px;color:var(--ink2)">认证状态实时同步，过期自动降权。核验方式：认证机构数据库 / 官网在线核验 / 人工核验。</p>`,
+    cases:`<table class="tbl"><thead><tr><th>案例</th><th>行业</th><th>关键参数</th><th>批量</th></tr></thead><tbody>
+      <tr><td>CASE-0117 高速背板连接器</td><td>通信基站</td><td class="mono">0.4mm · 8GHz</td><td class="mono">200K/年</td></tr>
+      <tr><td>CASE-0098 服务器连接器</td><td>数据中心</td><td class="mono">0.8mm · 5A</td><td class="mono">80K/年</td></tr>
+      <tr><td>CASE-0086 车规线对板</td><td>新能源汽车</td><td class="mono">IP67 · 125℃</td><td class="mono">500K/年</td></tr></tbody></table>`,
+    review:`<div style="display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start">
+      <div style="flex:1;min-width:280px">
+        <div style="font-weight:700;margin-bottom:6px">交付表现（近 12 个月 · 按批次统计）</div>
+        <div class="ontime-bar"><div style="width:${pct('early')}%;background:var(--blue)"></div><div style="width:${pct('on')}%;background:var(--ok)"></div><div style="width:${pct('late')}%;background:var(--bad)"></div></div>
+        <div class="legend"><span><i style="background:var(--blue)"></i>提前 ${s.onTime.early} 批</span><span><i style="background:var(--ok)"></i>准时 ${s.onTime.on} 批</span><span><i style="background:var(--bad)"></i>延迟 ${s.onTime.late} 批</span></div>
+        <div style="margin-top:12px;font-size:13.5px">交付准时率 <b class="mono" style="font-size:18px;color:${s.onTime.late>8?'var(--bad)':'var(--ok)'}">${s.onTime.on+s.onTime.early}%</b> · 平均响应 ${s.resp} · 平台成交 ${s.deals} 单</div>
+      </div>
+      <div style="flex:1;min-width:280px">
+        <div style="font-weight:700;margin-bottom:6px">采购商评价（${s.credit} 分）</div>
+        <div style="border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:13px;margin-bottom:8px">"端子改型响应很快，样品一次通过测试。" <span style="color:var(--ink3)">— 通信设备采购商 · RFQ-2026-0071</span></div>
+        <div style="border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:13px">"分批交付全部提前，包装规范。" <span style="color:var(--ink3)">— 汽车零部件采购商 · RFQ-2025-1204</span></div>
+      </div></div>`,
+  };
+  document.getElementById('detailWrap').innerHTML = `
+  <div class="detail-head">
+    <div class="score-ring" style="width:78px">${ringSvg(s.score)}<div class="sv"><div><b>${s.score}</b><br><span>匹配度</span></div></div></div>
+    <div style="flex:1">
+      <h2 style="font-size:20px;font-weight:900;display:flex;gap:10px;align-items:center;flex-wrap:wrap">${s.name} ${trustTag(s.trust)}</h2>
+      <div style="font-size:13px;color:var(--ink2);margin-top:6px">${s.region} · 成立 ${s.years} 年 · ${s.crafts}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${s.certs.map(c=>`<span class="cert-badge">✓ ${c}</span>`).join('')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn ${state.shortlist.has(s.id)?'btn-primary':''}" onclick="toggleShortlist('${s.id}');renderDetail()">${state.shortlist.has(s.id)?'✓ 已入围 shortlist':'入围 shortlist'}</button>
+      <button class="btn" onclick="openChat('${s.id}')">发起沟通</button>
+    </div>
+  </div>
+  <div class="detail-tabs">${tabs.map(([k,l])=>`<button class="dtab ${k===tab?'on':''}" onclick="renderDetail('${k}')">${l}</button>`).join('')}</div>
+  <div class="detail-body">${bodies[tab]}</div>`;
+}
+
+/* ================= 对比页 ================= */
+function renderCompare(){
+  const ids = [...state.compare];
+  if(ids.length===0){
+    document.getElementById('cmpWrap').innerHTML = `<div class="empty" style="margin:24px">尚未选择对比对象<br><span style="font-size:12.5px">请在「候选供应商」页勾选 2–4 家企业「加入对比」，此处将只显示你选中的企业</span><br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="go('b-candidates')">前往候选供应商 →</button></div>`;
+    return;
+  }
+  const list = ids.map(id=>SUPPLIERS.find(s=>s.id===id)).filter(Boolean);
+  const prices = list.filter(s=>s.price).map(s=>s.price);
+  const minP = Math.min(...prices), minL = Math.min(...list.map(s=>s.leadDays));
+  let html = `<table class="cmp-tbl"><thead><tr><th class="rowh">对比项</th>${list.map(s=>`
+    <th><div style="font-weight:700">${s.name}</div>
+    <div style="margin-top:4px;display:flex;gap:6px;align-items:center;font-weight:400"><span class="mono" style="color:${scoreColor(s.score)};font-weight:600">匹配 ${s.score}</span>${trustTag(s.trust)}</div></th>`).join('')}</tr></thead><tbody>`;
+  PARAM_ROWS.forEach(([label,key])=>{
+    html += `<tr><td class="rowh">${label}</td>${list.map(s=>{
+      const p=s.params? s.params[key] : ['—','未响应'];
+      return `<td class="${p[0]==='满足'?'cell-ok':p[0]==='偏离'?'cell-dev':''}">${p[0]==='满足'?'✓ 满足':p[0]==='偏离'?'✗ 偏离':'—'}<br><span class="mono" style="font-weight:400;font-size:12px;color:var(--ink2)">${p[1]}</span></td>`;
+    }).join('')}</tr>`;
+  });
+  html += `<tr><td class="rowh">报价（阶梯最低价）<br><span class="private-flag">🔒 仅你可见</span></td>${list.map(s=>
+    `<td class="${s.price===minP?'cell-best':''}"><b class="mono" style="font-size:16px">${s.price?'¥'+s.price.toFixed(2)+'/件':'—'}</b><br><span style="font-size:12px;color:var(--ink2)">${s.quote?s.quote.map(q=>q[0]+' '+q[1]).join('<br>'):'未报价'}</span></td>`).join('')}</tr>`;
+  html += `<tr><td class="rowh">交期承诺</td>${list.map(s=>`<td class="${s.leadDays===minL?'cell-best':''}"><span class="mono">样品 7 天 / 批量 ${s.leadDays} 天</span></td>`).join('')}</tr>`;
+  html += `<tr><td class="rowh">付款方式</td>${list.map(()=>`<td>30% 预付 + 70% 发货前</td>`).join('')}</tr>`;
+  html += `<tr><td class="rowh">信誉分 / 准时率</td>${list.map(s=>`<td><b class="mono">${s.credit}</b> / <b class="mono" style="color:${s.onTime.late>8?'var(--bad)':'var(--ok)'}">${s.onTime.on+s.onTime.early}%</b></td>`).join('')}</tr>`;
+  html += `<tr><td class="rowh">操作</td>${list.map(s=>`<td><button class="btn btn-primary btn-sm" onclick="award('${s.id}')">确认定标</button></td>`).join('')}</tr>`;
+  html += `</tbody></table>`;
+  document.getElementById('cmpWrap').innerHTML = html;
+}
+function award(id){
+  const s=SUPPLIERS.find(x=>x.id===id);
+  toast(`已定标：${s.name} · 定标记录已生成（供应商 + 成交价 ¥${s.price}/件 + 方案快照 + 操作人），不可篡改，可在采购档案追溯`);
+}
+
+/* ================= 需求单向导 ================= */
+const WIZ = [
+  {t:'类目选择',s:'决定参数字段模板'},
+  {t:'技术参数',s:'硬性 / 可协商'},
+  {t:'技术备注',s:'研发对接信息'},
+  {t:'图纸附件',s:'分级可见'},
+  {t:'商务条款',s:'数量 / 目标价 / 交期'},
+  {t:'预览提交',s:'质检与确认'},
+];
+let wizStep = 0;
+/* 类目树：二级随一级联动，三级随一、二级联动；均支持手动输入 */
+const CAT_TREE = {
+  '连接器':{'板对板连接器':['高速板对板（≤0.8mm）','标准板对板','大电流板对板'],'线对板连接器':['微型线对板（≤1.0mm）','标准线对板','车规线对板'],'高速背板连接器':['正交背板','传统背板']},
+  '精密结构件':{'CNC 加工件':['五轴 CNC','三轴 CNC'],'冲压件':['精密端子冲压','壳体冲压'],'压铸件':['铝合金压铸','锌合金压铸']},
+  '特种线缆':{'高温线缆':['硅橡胶线缆','氟塑料线缆'],'高频线缆':['同轴线','双绞屏蔽线'],'耐弯折线缆':['拖链线','机器人本体线']},
+};
+const PARAM_DEFS = [
+  {name:'额定电流',unit:'A'},{name:'接触电阻',unit:'mΩ'},{name:'插拔寿命',unit:'次'},
+  {name:'工作温度',unit:'℃'},{name:'端子间距',unit:'mm',limit:'0.35mm'},{name:'防护等级',unit:''},
+];
+const wizData = {
+  hard:{0:true,1:true,2:true,3:false,4:false,5:false},
+  cat:{l1:'连接器',l2:'板对板连接器',l3:'高速板对板（≤0.8mm）'},
+  custom:{l1:false,l2:false,l3:false},
+  customText:{l1:'',l2:'',l3:''},
+  params:['≥ 3','≤ 30','≥ 5,000','-40 ~ +125','0.4','IP54'],
+  note:'应用场景为 5G 基站 AAU 内部互连，需评估振动工况（随机振动 5–500Hz）下的微动磨损对接触电阻的长期影响；希望供应商研发介入评估端子镀层方案（金 vs 钯镍）在 10 年寿命周期内的可靠性，可接受联合开发。',
+  files:[], fileVis:'仅 shortlist 入围供应商可见（推荐）',
+  biz:{sample:100,batch:50000,target:'',pay:'30% 预付 + 70% 发货前',dates:['2026-11-20','2026-11-28','2026-12-05'],addr:'江苏省苏州市工业园区'},
+};
+function catOptions(level){
+  if(level===1) return Object.keys(CAT_TREE);
+  if(level===2) return Object.keys(CAT_TREE[wizData.cat.l1]||{});
+  const t=CAT_TREE[wizData.cat.l1]||{}; return t[wizData.cat.l2]||[];
+}
+function onCat(level,val){
+  const key='l'+level;
+  if(val==='__custom'){ wizData.custom[key]=true; }
+  else{ wizData.custom[key]=false; wizData.cat[key]=val; }
+  for(let l=level+1;l<=3;l++){
+    const k='l'+l, o=catOptions(l);
+    wizData.custom[k]=o.length===0; wizData.cat[k]=o[0]||'';
+    if(o.length===0) wizData.customText[k]='';
+  }
+  renderWiz();
+}
+function catLabel(level){
+  const key='l'+level;
+  return wizData.custom[key] ? (wizData.customText[key]||'（自定义 · 待填写）') : wizData.cat[key];
+}
+function addWizFile(){
+  wizData.files.push('connector_0.4mm_v'+(wizData.files.length+1)+'.step');
+  renderWiz();
+  toast('图纸已上传并加密存储');
+}
+function renderWizSteps(){
+  document.getElementById('wizSteps').innerHTML = WIZ.map((w,i)=>`
+    <div class="wiz-step ${i===wizStep?'on':''} ${i<wizStep?'done':''}" onclick="wizGoto(${i})">
+      <span class="wn">${i<wizStep?'✓':i+1}</span><div><b>${w.t}</b><span>${w.s}</span></div></div>`).join('');
+}
+function wizGoto(i){ wizStep=i; renderWiz(); }
+function wizNav(d){
+  if(d>0 && wizStep===WIZ.length-1){ toast('需求单已提交：硬匹配完成，候选池 9 家已生成并推送（耗时 22 秒）'); go('b-candidates'); return; }
+  wizStep=Math.max(0,Math.min(WIZ.length-1,wizStep+d)); renderWiz();
+}
+function paramRow(name,unit,idx,limit){
+  const hard=wizData.hard[idx];
+  return `<div class="param-row">
+    <span class="pname">${name}</span>
+    <div class="pinput"><input type="text" value="${wizData.params[idx]}" oninput="wizData.params[${idx}]=this.value"><span class="tol">${unit}</span>
+    ${limit?`<span class="limit-hint">⚠ 接近工艺极限（平台极限 ${limit}）</span>`:''}</div>
+    <div class="req-toggle">
+      <button class="hard ${hard?'on':''}" onclick="setHard(${idx},true,this)">硬性要求</button>
+      <button class="soft ${!hard?'on':''}" onclick="setHard(${idx},false,this)">可协商</button>
+    </div></div>`;
+}
+function setHard(idx,v,el){
+  wizData.hard[idx]=v;
+  const g=el.parentElement; g.querySelector('.hard').classList.toggle('on',v); g.querySelector('.soft').classList.toggle('on',!v);
+}
+function renderWiz(){
+  renderWizSteps();
+  const catSel = (level,label)=>{
+    const key='l'+level, opts=catOptions(level), isC=wizData.custom[key];
+    return `<div class="field"><label>${label}</label>
+      <select onchange="onCat(${level},this.value)">
+        ${opts.map(o=>`<option ${(!isC&&wizData.cat[key]===o)?'selected':''}>${o}</option>`).join('')}
+        <option value="__custom" ${isC?'selected':''}>其他</option>
+      </select>
+      ${isC?`<input type="text" style="margin-top:8px" placeholder="请选择「其他」后在此手动输入${label}" value="${wizData.customText[key]}" oninput="wizData.customText['${key}']=this.value">`:''}
+    </div>`;
+  };
+  const hardN = PARAM_DEFS.filter((d,i)=>wizData.hard[i]).length;
+  const catPath = [catLabel(1),catLabel(2),catLabel(3)].filter(Boolean).join(' / ');
+  const bodies=[
+    `<h3 style="margin-bottom:16px">选择类目</h3>
+     ${catSel(1,'一级类目')}
+     ${catSel(2,'二级类目（随一级联动）')}
+     ${catSel(3,'三级类目（随一、二级联动）')}
+     <div class="hint">类目决定下一步的参数字段模板：当前已加载「${catLabel(3)||catLabel(2)||catLabel(1)}」参数模板 V3.2；任一级选择「其他」即可手动输入企业特有品类。</div>`,
+    `<h3 style="margin-bottom:6px">技术参数</h3>
+     <p style="font-size:12.5px;color:var(--ink3);margin-bottom:16px">标注「硬性要求」的参数将用于一票否决式硬匹配；「可协商」参数仅参与评分。</p>
+     ${PARAM_DEFS.map((d,i)=>paramRow(d.name,d.unit,i,d.limit)).join('')}`,
+    `<h3 style="margin-bottom:6px">技术备注栏</h3>
+     <div class="notice notice-blue" style="margin-bottom:14px">ⓘ 此处内容<b>仅用于双方研发对接，不参与系统匹配</b>。适合填写结构化参数无法覆盖的深度信息：理论要求、特殊工况机理、需与供应商研发确认的事项。</div>
+     <div class="field"><label>深度技术说明</label>
+     <textarea rows="6" oninput="wizData.note=this.value">${wizData.note}</textarea></div>
+     <div class="field"><label>备注附件</label><button class="btn btn-sm" onclick="toast('附件已上传：振动工况说明.pdf')">＋ 上传附件</button></div>`,
+    `<h3 style="margin-bottom:16px">图纸与附件</h3>
+     <div class="field"><label>2D / 3D 图纸</label>
+       <div class="empty" style="padding:24px">拖入或点击上传 · 支持 STEP / DWG / PDF / 规格书<br><button class="btn btn-sm" style="margin-top:10px" onclick="addWizFile()">选择文件</button></div>
+       ${wizData.files.length?`<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">${wizData.files.map(f=>`<div style="font-size:13px" class="mono">📄 ${f} <span class="tag tag-ok" style="margin-left:6px">已加密存储</span></div>`).join('')}</div>`:''}
+     </div>
+     <div class="field"><label>可见权限</label><select onchange="wizData.fileVis=this.value">
+       <option ${wizData.fileVis.includes('shortlist')?'selected':''}>仅 shortlist 入围供应商可见（推荐）</option>
+       <option ${wizData.fileVis.includes('所有')?'selected':''}>所有候选供应商可见</option></select>
+     <div class="hint">文件传输带动态水印（查看人 + 时间），加密存储，访问留痕 ≥ 3 年</div></div>`,
+    `<h3 style="margin-bottom:16px">商务条款</h3>
+     <div class="grid2">
+       <div class="field"><label>样品需求量</label><input type="number" value="${wizData.biz.sample}" oninput="wizData.biz.sample=this.value"></div>
+       <div class="field"><label>批量需求量 <span class="req">*</span></label><input type="number" value="${wizData.biz.batch}" oninput="wizData.biz.batch=this.value"></div>
+       <div class="field"><label>目标报价（可选填）</label><input type="text" value="${wizData.biz.target}" placeholder="如 ¥2.80/件，或留空面议" oninput="wizData.biz.target=this.value">
+         <div class="hint">填写后需求单获「高真实性」标识，在供应商推送排序中加权</div></div>
+       <div class="field"><label>付款方式偏好</label><select onchange="wizData.biz.pay=this.value">
+         ${['30% 预付 + 70% 发货前','月结 30 天','货到付款'].map(o=>`<option ${wizData.biz.pay===o?'selected':''}>${o}</option>`).join('')}</select></div>
+     </div>
+     <div class="field"><label>要求交货日期 <span class="req">*</span>（分批交付可按批次设置）</label>
+       <table class="tbl"><thead><tr><th>批次</th><th>数量</th><th>要求交货日期</th></tr></thead><tbody>
+       ${['批次 1','批次 2','批次 3'].map((b,i)=>`<tr><td class="mono">${b}</td><td class="mono">${['20,000','20,000','10,000'][i]}</td><td><input type="date" value="${wizData.biz.dates[i]}" onchange="wizData.biz.dates[${i}]=this.value" style="border:1px solid var(--line2);border-radius:4px;padding:6px 8px;font-family:var(--mono)"></td></tr>`).join('')}
+       </tbody></table>
+       <div class="hint">该日期是供应商交付「提前 / 准时 / 延迟」判定的基准，按批次独立统计</div></div>
+     <div class="field"><label>收货地</label><input type="text" value="${wizData.biz.addr}" oninput="wizData.biz.addr=this.value"></div>`,
+    `<h3 style="margin-bottom:16px">预览与质检</h3>
+     <div class="notice notice-ok">✓ 需求质检通过：关键参数完整；端子间距 ${wizData.params[4]}mm 接近工艺极限（平台极限 0.35mm），已保留预警标记。</div>
+     <div class="kv-grid" style="margin-bottom:16px">
+       <div class="kv"><div class="k">类目路径（第 1 步）</div><div class="v">${catPath}</div></div>
+       <div class="kv"><div class="k">硬性参数（第 2 步 · 一票否决）</div><div class="v mono">${hardN} 项</div></div>
+       <div class="kv"><div class="k">可协商参数（第 2 步 · 参与评分）</div><div class="v mono">${PARAM_DEFS.length-hardN} 项</div></div>
+       <div class="kv"><div class="k">批量需求（第 5 步）</div><div class="v mono">${Number(wizData.biz.batch||0).toLocaleString()} 件 · 分 3 批交付</div></div>
+       <div class="kv"><div class="k">目标报价（第 5 步）</div><div class="v mono">${wizData.biz.target||'面议'}</div></div>
+       <div class="kv"><div class="k">图纸权限（第 4 步）</div><div class="v">${wizData.fileVis.replace('（推荐）','')}</div></div>
+     </div>
+     <div class="panel" style="padding:14px 16px;margin-bottom:16px">
+       <div style="font-size:12.5px;color:var(--ink3);margin-bottom:6px">参数明细（第 2 步）</div>
+       ${PARAM_DEFS.map((d,i)=>`<div style="font-size:13px;padding:3px 0"><span class="tol" style="margin-right:8px">${wizData.hard[i]?'硬性':'可协商'}</span>${d.name}：<b class="mono">${wizData.params[i]}${d.unit}</b></div>`).join('')}
+     </div>
+     <div class="panel" style="padding:14px 16px;margin-bottom:16px;font-size:13px">
+       <div style="font-size:12.5px;color:var(--ink3);margin-bottom:6px">技术备注（第 3 步 · 不参与匹配）</div>
+       ${wizData.note? wizData.note.slice(0,80)+(wizData.note.length>80?'…':'') : '<span style="color:var(--ink3)">未填写</span>'}
+       <div style="font-size:12.5px;color:var(--ink3);margin:10px 0 6px">图纸附件（第 4 步）</div>
+       ${wizData.files.length? wizData.files.map(f=>`<span class="mono" style="margin-right:10px">📄 ${f}</span>`).join('') : '<span style="color:var(--ink3)">未上传</span>'}
+       <div style="font-size:12.5px;color:var(--ink3);margin:10px 0 6px">交付批次与收货地（第 5 步）</div>
+       ${wizData.biz.dates.map((d,i)=>`<span class="mono" style="margin-right:12px">批次${i+1} · ${d}</span>`).join('')}<br>
+       <span style="margin-top:4px;display:inline-block">${wizData.biz.addr} · ${wizData.biz.pay}</span>
+     </div>
+     <div class="notice notice-blue">ⓘ 提交后系统将执行：硬匹配（一票否决过滤）→ 五维加权评分 → 生成候选池（Top 8–15 家）→ 推送供应商，全程 ≤ 30 秒。</div>`,
+  ];
+  document.getElementById('wizBody').innerHTML = bodies[wizStep];
+  document.getElementById('wizPrev').disabled = wizStep===0;
+  document.getElementById('wizNext').textContent = wizStep===WIZ.length-1 ? '提交需求单 ✓' : '下一步 →';
+  document.getElementById('wizNext').className = wizStep===WIZ.length-1 ? 'btn btn-primary' : 'btn btn-primary';
+}
+
+/* ================= 交付登记 ================= */
+function registerBatch(){
+  const v=document.getElementById('batchDate').value;
+  if(!v){ toast('请先选择实际交付日期'); return; }
+  const req=new Date('2026-10-28'), act=new Date(v);
+  const diff=Math.round((req-act)/86400000);
+  const j=document.getElementById('batchJudge');
+  if(diff>0) j.innerHTML=`<span class="tag tag-ok">提前 ${diff} 天</span>`;
+  else if(diff===0) j.innerHTML=`<span class="tag tag-blue">准时</span>`;
+  else j.innerHTML=`<span class="tag tag-bad">延迟 ${-diff} 天</span>`;
+  toast('批次 2 交付已登记，等待采购商确认后生效并计入准时率');
+}
+
+/* ================= 站内沟通（会话由「发起沟通」动态建立） ================= */
+function seedMessages(s){
+  return [
+    {who:'them', text:`您好，这里是${s.name}。我们已看到贵司需求 RFQ-2026-0092，参数已初步评审，可随时沟通。`, time:'刚刚'},
+    {who:'them', text:'如需要，我可以先发同类案例的测试报告供参考。方便的话也可以电话细聊，我手机 13812346677', time:'刚刚'},
+  ];
+}
+function openChat(id){
+  const s = SUPPLIERS.find(x=>x.id===id); if(!s) return;
+  if(!state.chats[id]){
+    /* 首次建立会话：植入对方开场消息（手机号演示自动脱敏） */
+    state.chats[id] = seedMessages(s).map(m=>({...m, text:m.text.replace(/1[3-9]\d{9}/g, x=>`<span class="masked">${x.slice(0,3)}****${x.slice(7)}</span> <span style="font-size:11px;color:var(--warn)">（达成意向前已脱敏）</span>`)}));
+    toast(`已与 ${s.name} 建立会话`);
+  }
+  state.activeChat = id;
+  go('b-im');
+  renderIM();
+}
+function switchChat(id){ state.activeChat = id; renderIM(); }
+function renderIM(){
+  const list = document.getElementById('imList'), box = document.getElementById('imMsgs');
+  if(!list || !box) return;
+  const ids = Object.keys(state.chats);
+  if(ids.length===0){
+    list.innerHTML = '<div class="empty" style="margin:14px;font-size:12.5px;padding:20px 10px">暂无会话</div>';
+    box.innerHTML = '<div class="empty" style="margin:auto;max-width:340px">尚未发起沟通<br><span style="font-size:12px">在「候选供应商」卡片或供应商详情页点击「发起沟通」，即可与对应企业建立会话；发起几家，这里就显示几个会话</span></div>';
+    return;
+  }
+  if(!state.chats[state.activeChat]) state.activeChat = ids[0];
+  list.innerHTML = ids.map(id=>{
+    const s = SUPPLIERS.find(x=>x.id===id);
+    const last = state.chats[id][state.chats[id].length-1];
+    return `<div class="im-item ${id===state.activeChat?'on':''}" onclick="switchChat('${id}')"><b>${s.name}</b><span>RFQ-2026-0092 · ${s.status} · ${last?last.time:''}</span></div>`;
+  }).join('');
+  box.innerHTML = state.chats[state.activeChat].map(m=>`<div class="msg ${m.who}">${m.text}<div class="mtime">${m.time}</div></div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function sendMsg(){
+  const inp=document.getElementById('imInput');
+  let t=inp.value.trim(); if(!t) return;
+  if(!state.activeChat || !state.chats[state.activeChat]){ toast('请先通过「发起沟通」建立一个会话', false); return; }
+  t=t.replace(/1[3-9]\d{9}/g, m=>`<span class="masked">${m.slice(0,3)}****${m.slice(7)}</span>`);
+  state.chats[state.activeChat].push({who:'me', text:t, time:'刚刚'});
+  inp.value='';
+  renderIM();
+}
+
+/* ================= 弹窗 / Toast ================= */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-mask').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('show'); }));
+document.querySelectorAll('#declineChips .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+function toast(msg, ok=true){
+  const w=document.getElementById('toasts');
+  const t=document.createElement('div'); t.className='toast';
+  t.style.borderLeft = '3px solid ' + (ok ? 'var(--ok)' : 'var(--bad)');
+  t.innerHTML = (ok ? '✓ ' : '✕ ') + msg;
+  w.appendChild(t); setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320)},3600);
+}
+
+/* ================= 倒计时 ================= */
+function tick(){
+  const now=Date.now();
+  const targets={cd1:now+52*3600e3+18*60e3, cd2:now+30*3600e3+12*60e3, cd3:now+7*3600e3+45*60e3};
+  Object.entries(targets).forEach(([id,t])=>{
+    const el=document.getElementById(id); if(!el) return;
+    let s=Math.max(0,Math.floor((t-now)/1000));
+    const h=String(Math.floor(s/3600)).padStart(2,'0'),m=String(Math.floor(s%3600/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
+    el.textContent=`${h}:${m}:${ss}`;
+  });
+}
+setInterval(tick,1000); tick();
+
+/* ================= 轮播（自动滚动 + 悬停暂停 + 圆点切换） ================= */
+function makeCarousel(id, interval){
+  const root = document.getElementById(id); if(!root) return;
+  const track = root.querySelector('.car-track');
+  const n = track.children.length;
+  const dots = [...root.querySelectorAll('.car-dot')];
+  let i = 0, timer = null;
+  function show(k){ i = ((k % n) + n) % n; track.style.transform = 'translateX(-' + (i*100) + '%)'; dots.forEach((d,j)=>d.classList.toggle('on', j===i)); }
+  function stop(){ if(timer){ clearInterval(timer); timer = null; } }
+  function play(){ stop(); if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(()=>show(i+1), interval); }
+  dots.forEach((d,k)=>d.addEventListener('click', ()=>{ show(k); play(); }));
+  root.addEventListener('mouseenter', stop);
+  root.addEventListener('mouseleave', play);
+  show(0); play();
+}
+
+/* ================= 类目产品数据与页面 ================= */
+const CATEGORY_DATA = {
+  connector:{icon:'🔌',name:'连接器',en:'CONNECTORS',demand:'1,204 需求/月',desc:'板对板 / 线对板 / 高速背板等定制连接方案，平台最活跃类目。以下为企业上传的供应产品示例。',products:[
+    {icon:'🔌',name:'0.4mm 高速板对板连接器',supplier:'苏州精连电子有限公司',params:[['针距','0.4mm'],['插拔寿命','5,000 次'],['传输','8GHz'],['材料','LCP']],scenes:['5G 基站 AAU','服务器主板','数据中心交换']},
+    {icon:'🚗',name:'车规级高压连接器壳体',supplier:'东莞联创精密五金',params:[['防护','IP67'],['温度','-40~125℃'],['材料','PA66-GF30'],['体系','IATF16949']],scenes:['新能源电池包','电驱系统','充电桩']},
+    {icon:'🔗',name:'微型线对板连接器',supplier:'深圳华迅连接技术',params:[['针距','0.8mm'],['电流','3A'],['端子','磷青铜镀金']],scenes:['智能家居','便携医疗','可穿戴']}]},
+  structure:{icon:'⚙️',name:'精密结构件',en:'PRECISION PARTS',demand:'862 需求/月',desc:'CNC / 冲压 / 压铸精密结构件定制，覆盖通信、医疗、汽车工况。',products:[
+    {icon:'📡',name:'5G 基站散热壳体',supplier:'宁波海川机械有限公司',params:[['工艺','CNC+压铸'],['公差','±0.05mm'],['材料','ADC12']],scenes:['通信基站','户外电源']},
+    {icon:'🦾',name:'医疗仪器精密支架',supplier:'苏州精工制造',params:[['工艺','五轴 CNC'],['公差','±0.02mm'],['材料','6061-T6']],scenes:['医疗影像','手术机器人']},
+    {icon:'🔩',name:'汽车传感器外壳',supplier:'惠州安泰连接器厂',params:[['工艺','冲压+电镀'],['防护','IP6K9K']],scenes:['车载传感','底盘电子']}]},
+  cable:{icon:'🧵',name:'特种线缆',en:'SPECIAL CABLES',demand:'415 需求/月',desc:'高温 / 高频 / 耐弯折等极端工况线缆定制。',products:[
+    {icon:'🔥',name:'耐高温硅橡胶线缆',supplier:'江苏线缆科技',params:[['温度','-60~200℃'],['耐压','3kV']],scenes:['冶金设备','航空地面']},
+    {icon:'📶',name:'低损耗高频同轴线',supplier:'深圳华迅连接技术',params:[['频率','40GHz'],['损耗','0.8dB/m']],scenes:['相控阵雷达','测试测量']},
+    {icon:'🤖',name:'机器人耐弯折拖链线',supplier:'东莞联创精密五金',params:[['弯折','1000 万次'],['护套','PUR']],scenes:['工业机器人','数控机床']}]},
+  magnetic:{icon:'🧲',name:'磁性元件',en:'MAGNETICS',demand:'233 需求/月',desc:'变压器 / 电感 / 磁组件按参数定制。',products:[
+    {icon:'⚡',name:'高频平面变压器',supplier:'宁波海川机械有限公司',params:[['频率','1MHz'],['功率','3kW']],scenes:['服务器电源','车载充电']},
+    {icon:'🔋',name:'大电流功率电感',supplier:'苏州恒润电子材料',params:[['电流','60A'],['温升','<40K']],scenes:['储能 PCS','GPU 供电']}]},
+  shielding:{icon:'🛡️',name:'屏蔽件',en:'SHIELDING',demand:'187 需求/月',desc:'EMI 屏蔽罩 / 导电衬垫 / 吸波材料定制。',products:[
+    {icon:'🛡️',name:'射频模块屏蔽罩',supplier:'深圳华迅连接技术',params:[['屏蔽效能','>80dB'],['材料','洋白铜']],scenes:['手机射频','车载 T-Box']},
+    {icon:'📦',name:'导电泡棉衬垫',supplier:'苏州恒润电子材料',params:[['压缩量','30%'],['电阻','<0.05Ω']],scenes:['服务器机箱','医疗电子']}]},
+};
+function openCategory(key){
+  state.catKey = key;
+  go('category');
+  renderCategory();
+}
+function renderCategory(){
+  const c = CATEGORY_DATA[state.catKey] || CATEGORY_DATA.connector;
+  document.getElementById('catBody').innerHTML = `
+    <div class="page-head" style="margin-bottom:16px"><div><button class="btn btn-sm" onclick="navBack()">← 返回上一级</button></div><span class="doc-no">类目 · ${c.en}</span></div>
+    <div class="cat-hero">
+      <div>
+        <div class="en">${c.en} · ${c.demand}</div>
+        <h2>${c.icon} ${c.name}</h2>
+        <p>${c.desc}</p>
+      </div>
+      <button class="btn btn-light" onclick="entry('buyer','b-create')">发布该类目需求 →</button>
+    </div>
+    <h3 style="font-size:15px;margin-bottom:12px">企业上传的供应产品 <span style="font-weight:400;font-size:12.5px;color:var(--ink3)">（含技术参数 · 图片示例 · 应用场景）</span></h3>
+    <div class="prod-grid">
+      ${c.products.map(p=>`
+      <div class="prod-card">
+        <div class="prod-img"><span class="tag tag-blue pic-tag">图片示例</span>${p.icon}</div>
+        <div class="prod-body">
+          <b class="pname">${p.name}</b>
+          <div class="psup">${p.supplier} · <span class="trust-lv trust-L2" style="font-size:10px">L2 已核验</span></div>
+          <div class="prod-params">${p.params.map(([k,v])=>`<span class="tol">${k} ${v}</span>`).join('')}</div>
+          <div class="prod-scenes">应用：${p.scenes.map(s=>`<span class="tag tag-gray">${s}</span>`).join('')}</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="toast('产品详情页（原型略）：完整参数表 + 图片集 + 场景案例')">查看详情</button>
+            <button class="btn btn-primary btn-sm" onclick="entry('buyer','b-create')">按此产品发起询价</button>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+}
+
+/* ================= 企业中心 ================= */
+/* ================= 企业中心（数据来自数据库 GET /api/enterprise/profile） ================= */
+async function loadEntProfile(){
+  const tk = localStorage.getItem('lt_token');
+  if(!tk) return; /* 未通过真实登录进入时保留演示渲染 */
+  try{
+    const r = await fetch(API_BASE + '/enterprise/profile', { headers:{ 'Authorization':'Bearer ' + tk } });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.message || '加载失败');
+    state.entProfile = d.data;
+    updateEntHead();
+    renderEnt(state.entTab || 'basic');
+  }catch(e){
+    toast('企业信息加载失败：' + e.message, false);
+  }
+}
+function updateEntHead(){
+  const e = state.entProfile && state.entProfile.enterprise;
+  if(!e) return;
+  const certTag = e.certStatus === 'verified'
+    ? `<span class="tag tag-ok">已认证 ${e.trustLevel} 资质核验</span>`
+    : `<span class="tag tag-warn">企业认证核验中</span>`;
+  const reviewTag = e.annualReviewDue ? ` <span class="tag tag-gray">下次年审 ${String(e.annualReviewDue).slice(0,10)}</span>` : '';
+  document.getElementById('entHeadSub').innerHTML = `${e.name} · ${certTag}${reviewTag}`;
+  document.getElementById('entDocNo').textContent = `ENT-${String(e.id).padStart(4,'0')} · 统一信用代码 ${e.creditCode || '待补充'}`;
+}
+async function saveEntBasic(){
+  const gv = id => (document.getElementById(id) && document.getElementById(id).value || '').trim();
+  const body = {
+    businessScope: gv('entScope'), province: gv('entProvince'), city: gv('entCity'), district: gv('entDistrict'),
+    scale: gv('entScale'), foundedYear: gv('entYear'), website: gv('entSite'), creditCode: gv('entCredit'),
+  };
+  try{
+    const r = await fetch(API_BASE + '/enterprise', {
+      method:'PUT',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + (localStorage.getItem('lt_token')||'') },
+      body: JSON.stringify(body),
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.message || '保存失败');
+    toast(d.message);
+    loadEntProfile();
+  }catch(e){
+    toast(e.message, false);
+  }
+}
+async function approveMember(id, action){
+  try{
+    const res = await apiPost('/auth/approve', { userId: id, action });
+    toast(res.message);
+    loadEntProfile();
+  }catch(e){
+    toast(e.message, false);
+  }
+}
+function renderEnt(tab){
+  state.entTab = tab;
+  document.querySelectorAll('[data-ent]').forEach(b=>b.classList.toggle('on', b.dataset.ent===tab));
+  const prof = state.entProfile;
+  const e = prof ? prof.enterprise : {};
+  const members = prof ? prof.members : [];
+  const logs = prof ? prof.loginLogs : [];
+  const vv = (x, dft='') => (x===null || x===undefined || x==='') ? dft : x;
+  const roleMap = { admin:'管理员', buyer:'采购员', seller:'销售员', tech:'技术员', readonly:'只读' };
+  const fmtTime = t => t ? new Date(t).toLocaleString('zh-CN', { hour12:false }) : '—';
+  const scaleOpts = ['50人以下','50–100 人','100–500 人','500 人以上'];
+  const bodies = {
+    basic:`<div class="grid2">
+        <div class="field"><label>企业名称（认证信息）</label><input type="text" value="${vv(e.name,'（登录后自动加载）')}" disabled style="background:var(--paper);color:var(--ink3)">
+          <div class="hint">名称与营业执照绑定，变更请联系客服提交工商变更材料</div></div>
+        <div class="field"><label>统一信用代码 / 工商编号</label><input type="text" id="entCredit" value="${vv(e.creditCode)}">
+          <div class="hint">修改后将重新对接工商数据核验，核验期间认证标识暂时隐藏</div></div>
+      </div>
+      <div class="field"><label>主营业务范围</label><textarea rows="3" id="entScope">${vv(e.businessScope)}</textarea></div>
+      <div class="grid3">
+        <div class="field"><label>省</label><input type="text" id="entProvince" value="${vv(e.province)}"></div>
+        <div class="field"><label>市</label><input type="text" id="entCity" value="${vv(e.city)}"></div>
+        <div class="field"><label>区/县</label><input type="text" id="entDistrict" value="${vv(e.district)}"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>企业规模</label><select id="entScale">${scaleOpts.map(o=>`<option ${vv(e.scale)===o?'selected':''}>${o}</option>`).join('')}</select></div>
+        <div class="field"><label>成立年份</label><input type="text" id="entYear" value="${vv(e.foundedYear)}"></div>
+        <div class="field"><label>企业官网</label><input type="text" id="entSite" value="${vv(e.website)}"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px">
+        <span style="font-size:12px;color:var(--ink3)">保存需企业管理员权限 · 数据实时写入数据库（链通1.0 · enterprise 表）</span>
+        <button class="btn btn-primary" onclick="saveEntBasic()">保存修改</button>
+      </div>`,
+    security:`<div class="grid2">
+        <div>
+          <h3 style="font-size:14.5px;margin-bottom:12px">修改登录密码</h3>
+          <div class="field"><label>当前密码 <span class="req">*</span></label><input type="password" placeholder="输入当前密码"></div>
+          <div class="field"><label>新密码 <span class="req">*</span></label><input type="password" placeholder="8–20 位，含字母与数字"></div>
+          <div class="field"><label>确认新密码 <span class="req">*</span></label><input type="password" placeholder="再次输入新密码"></div>
+          <button class="btn btn-primary" onclick="toast('密码修改将在下一迭代接入接口')">确认修改</button>
+        </div>
+        <div>
+          <h3 style="font-size:14.5px;margin-bottom:12px">最近登录记录 <span style="font-weight:400;font-size:12px;color:var(--ink3)">（login_log 表实时数据）</span></h3>
+          ${logs.length ? `<table class="tbl"><thead><tr><th>时间</th><th>设备</th><th>结果</th></tr></thead><tbody>
+            ${logs.map(l=>`<tr>
+              <td class="mono" style="font-size:12px">${fmtTime(l.created_at)}</td>
+              <td style="font-size:12px">${(l.device||'').slice(0,30) || '—'}</td>
+              <td>${l.result==='success' ? '<span class="tag tag-ok">成功</span>' : l.result==='blocked' ? '<span class="tag tag-bad">已拦截</span>' : '<span class="tag tag-warn">失败</span>'}${l.fail_reason ? `<div style="font-size:11px;color:var(--ink3)">${l.fail_reason}</div>` : ''}</td>
+            </tr>`).join('')}
+          </tbody></table>` : '<div class="empty" style="padding:20px">暂无登录记录（通过真实登录后展示）</div>'}
+          ${logs.some(l=>l.result==='blocked') ? '<div class="notice notice-warn" style="margin-top:12px">⚠ 存在被拦截的登录尝试，如非本人操作请立即修改密码。</div>' : ''}
+        </div>
+      </div>`,
+    members:`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="font-size:14.5px">企业成员（共 ${members.length} 人 · 新成员注册申请须经管理员审批）</h3>
+        <button class="btn btn-primary btn-sm" onclick="toast('邀请链接已生成，有效期 48 小时')">＋ 邀请成员</button></div>
+      ${members.length ? `<table class="tbl"><thead><tr><th>姓名</th><th>部门 / 岗位</th><th>账户</th><th>平台角色</th><th>状态</th><th>操作</th></tr></thead><tbody>
+        ${members.map(m=>`<tr>
+          <td>${m.real_name}${m.is_enterprise_admin ? ' <span class="tag tag-blue" style="font-size:10px">管理员</span>' : ''}</td>
+          <td>${vv(m.department,'—')} · ${vv(m.position,'—')}</td>
+          <td class="mono">${m.account}</td>
+          <td>${roleMap[m.role] || m.role}</td>
+          <td>${m.approval_status==='approved' ? '<span class="tag tag-ok">正常</span>' : m.approval_status==='pending' ? '<span class="tag tag-warn">待审批</span>' : '<span class="tag tag-bad">已驳回</span>'}</td>
+          <td>${m.approval_status==='pending'
+            ? `<a style="cursor:pointer" onclick="approveMember(${m.id},'approve')">审批通过</a> · <a style="cursor:pointer" onclick="approveMember(${m.id},'reject')">驳回</a>`
+            : '—'}</td>
+        </tr>`).join('')}
+      </tbody></table>` : '<div class="empty" style="padding:20px">成员数据未加载（请通过真实登录进入企业中心）</div>'}`,
+    service:`<div class="grid2">
+        <div>
+          <h3 style="font-size:14.5px;margin-bottom:12px">通知设置</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px">
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> 匹配推送（站内信）</label>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> 匹配推送（短信）</label>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox"> 匹配推送（邮件）</label>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> 应标 / 入围动态提醒</label>
+            <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> 交付日期临近提醒</label>
+          </div>
+          <button class="btn btn-sm" style="margin-top:14px" onclick="toast('通知偏好已保存')">保存偏好</button>
+        </div>
+        <div>
+          <h3 style="font-size:14.5px;margin-bottom:12px">联系客服</h3>
+          <div class="kv" style="margin-bottom:10px"><div class="k">客服热线（工作日 9:00–18:00）</div><div class="v mono">400-826-9527</div></div>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="toast('在线客服会话已创建（模拟）')">💬 在线客服</button>
+            <button class="btn" onclick="toast('工单已提交，客服将在 1 个工作日内响应')">提交工单</button>
+          </div>
+          <div class="hint" style="margin-top:12px;font-size:12px;color:var(--ink3)">企业认证变更、工商信息修改、账号申诉等事宜请通过工单处理，需上传加盖公章的证明材料。</div>
+        </div>
+      </div>`,
+  };
+  document.getElementById('entBody').innerHTML = bodies[tab] || bodies.basic;
+}
+
+/* ================= 新产品上传 ================= */
+function addParamRow(){
+  const row = document.createElement('div');
+  row.className = 'param-row';
+  row.innerHTML = `<span class="pname"><input type="text" placeholder="参数名" style="width:130px;border:1px solid var(--line2);border-radius:4px;padding:7px 10px"></span>
+    <div class="pinput"><input type="text" placeholder="数值" style="width:130px"><input type="text" placeholder="单位" style="width:90px"></div>
+    <div class="req-toggle"><button class="hard" onclick="this.classList.toggle('on')">关键</button></div>`;
+  document.getElementById('npParams').appendChild(row);
+}
+function submitProduct(){
+  const n = document.getElementById('npName').value.trim();
+  if(!n){ toast('请填写产品名称', false); return; }
+  toast(`「${n}」已提交审核：通过后进入类目展示与匹配池，届时可被采购需求匹配`);
+}
+
+/* ================= 能力画像（可选择、可保存） ================= */
+const PROFILE = {
+  cats:{'连接器 / 板对板':true,'连接器 / 线对板':true,'连接器 / 高速背板':false,'精密结构件':false,'特种线缆':false},
+  mats:{'PA66':true,'PBT':true,'LCP':true,'磷青铜':true,'黄铜':true,'铝合金':false,'不锈钢':false},
+  crafts:{'精密注塑':true,'高速冲压':true,'电镀（镀金/镀锡）':true,'自动组装':true,'CNC':false,'压铸':false},
+};
+const PF_GROUPS = { pfCats:'cats', pfMats:'mats', pfCrafts:'crafts' };
+function renderPfChips(){
+  Object.entries(PF_GROUPS).forEach(([domId, key])=>{
+    const box = document.getElementById(domId); if(!box) return;
+    box.innerHTML = Object.keys(PROFILE[key]).map(name=>
+      `<button class="chip ${PROFILE[key][name]?'on':''}" onclick="togglePf('${key}','${name.replace(/'/g,"\\'")}')">${name}</button>`).join('');
+    if(key==='mats'){
+      box.innerHTML += `<button class="chip" style="border-style:dashed" onclick="addCustomMat(this)">＋ 自定义</button>`;
+    }
+  });
+}
+function togglePf(group, name){
+  PROFILE[group][name] = !PROFILE[group][name];
+  renderPfChips();
+  markPfDirty();
+}
+function addCustomMat(btn){
+  const box = btn.parentElement;
+  btn.outerHTML = `<input type="text" id="pfCustomMat" placeholder="输入材料名，回车添加" style="border:1px solid var(--blue);border-radius:3px;padding:5px 10px;font-size:13px;width:170px"
+    onkeydown="if(event.key==='Enter')confirmCustomMat()">`;
+  document.getElementById('pfCustomMat').focus();
+}
+function confirmCustomMat(){
+  const v = document.getElementById('pfCustomMat').value.trim();
+  if(v){ PROFILE.mats[v] = true; markPfDirty(); }
+  renderPfChips();
+}
+function markPfDirty(){
+  const d = document.getElementById('pfDirty'); if(d) d.style.display = '';
+}
+function calcCompleteness(){
+  const selN = o => Object.values(o).filter(Boolean).length;
+  let score = 30; /* 基础信息 + 设备清单已录入 */
+  score += Math.min(18, selN(PROFILE.cats)*6);
+  score += Math.min(16, selN(PROFILE.mats)*3);
+  score += Math.min(16, selN(PROFILE.crafts)*4);
+  const ids = ['pfPrecision','pfPitch','pfMoq','pfCapacity','pfUtil','pfLead'];
+  const filled = ids.filter(id=>{const e=document.getElementById(id); return e && e.value.trim()!=='';}).length;
+  score += Math.round(filled/ids.length*20);
+  return Math.min(100, score);
+}
+function renderPfMatch(){
+  const has = (o,k)=>!!PROFILE[o][k];
+  const rows = [
+    ['🔌 板对板连接器（0.4–2.54mm）', has('cats','连接器 / 板对板') ? ['tag-ok','高匹配'] : ['tag-gray','未选类目']],
+    ['🔌 线对板连接器', has('cats','连接器 / 线对板') ? ['tag-ok','高匹配'] : ['tag-gray','未选类目']],
+    ['🔌 高速背板连接器', has('cats','连接器 / 高速背板') ? ['tag-blue','可匹配'] : ['tag-gray','未选类目']],
+    ['🚗 车规连接器壳体', (has('crafts','精密注塑') && has('mats','PA66')) ? ['tag-blue','可匹配'] : ['tag-gray','缺注塑/PA66']],
+    ['⚙️ 精密结构件', has('cats','精密结构件') ? ((has('crafts','CNC')||has('crafts','压铸')) ? ['tag-blue','可匹配'] : ['tag-warn','缺 CNC/压铸工艺']) : ['tag-gray','未选类目']],
+    ['🏥 医疗连接器', ['tag-gray','缺 ISO13485 资质']],
+  ];
+  const box = document.getElementById('pfMatch'); if(!box) return;
+  box.innerHTML = rows.map(([label,[cls,tag]])=>`<div>${label}<span class="tag ${cls}" style="margin-left:4px">${tag}</span></div>`).join('');
+}
+function saveProfile(){
+  const score = calcCompleteness();
+  document.getElementById('pfPct').textContent = score;
+  document.getElementById('pfBar').style.width = score + '%';
+  const todos = [];
+  if(score < 80) todos.push('完整度不足 80%，暂不能接收推送');
+  if(!Object.values(PROFILE.cats).some(Boolean)) todos.push('至少选择 1 个主营类目');
+  todos.push('电镀线设备照片（+4%）','医疗行业资质（+4%）');
+  document.getElementById('pfTodo').textContent = '待补充：' + todos.join('、');
+  document.getElementById('pfUpdated').textContent = '最近更新 2026-11-27（刚刚） · 下次年审 2027-11-27';
+  const dash = document.getElementById('pfDashPct');
+  if(dash) dash.textContent = `画像完整度 ${score}% · ${score>=80?'可接收推送':'暂不能接收推送'}`;
+  renderPfMatch();
+  const d = document.getElementById('pfDirty'); if(d) d.style.display = 'none';
+  toast(`画像已保存：完整度 ${score}%，预计 5 分钟内重新进入匹配池`);
+}
+
+/* ================= 初始化 ================= */
+renderSupList(); renderCompare(); renderWiz(); renderDetail(); renderEnt('basic'); renderIM();
+renderPfChips(); renderPfMatch();
+makeCarousel('authCar', 4200);
+makeCarousel('heroCar', 5200);
+document.getElementById('v-b-detail').classList.remove('show');
+</script>
+</body>
+</html>

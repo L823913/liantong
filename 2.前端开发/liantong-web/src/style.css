@@ -1,0 +1,18 @@
+/* 链通全局基础样式（商务蓝白灰） */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #app { height: 100%; }
+body {
+  font-family: 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+/* Element Plus 主色对齐商务蓝 #0369A1 */
+:root {
+  --el-color-primary: #0369a1;
+  --el-color-primary-light-3: #4a92c0;
+  --el-color-primary-light-5: #7fb3d3;
+  --el-color-primary-light-7: #b5d3e6;
+  --el-color-primary-light-8: #d0e3f0;
+  --el-color-primary-light-9: #e8f1f8;
+  --el-color-primary-dark-2: #075985;
+}

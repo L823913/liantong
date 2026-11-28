@@ -1,0 +1,20 @@
+# 依赖
+node_modules/
+
+# 密钥与本地配置（含数据库密码、JWT 密钥，禁止入库）
+.env
+test-login.json
+fix-test-data.sql
+
+# 构建产物
+dist/
+
+# 工具残留临时文件
+*.tmp.*
+*.tmp
+sed??????
+.claude/
+
+# 系统文件
+Thumbs.db
+.DS_Store

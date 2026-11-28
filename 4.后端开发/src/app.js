@@ -6,6 +6,9 @@ require('dotenv').config();
 const pool = require('./db');
 const authRoutes = require('./routes/auth');
 const enterpriseRoutes = require('./routes/enterprise');
+const rfqRoutes = require('./routes/rfq');
+const bidRoutes = require('./routes/bid');
+const deliveryRoutes = require('./routes/delivery');
 
 const app = express();
 app.use(cors());
@@ -24,6 +27,9 @@ app.get('/api/health', async (req, res) => {
 // 业务路由
 app.use('/api/auth', authRoutes);
 app.use('/api/enterprise', enterpriseRoutes);
+app.use('/api/rfq', rfqRoutes);
+app.use('/api/bid', bidRoutes);
+app.use('/api/delivery', deliveryRoutes);
 
 // 404
 app.use((req, res) => res.status(404).json({ code: 404, message: '接口不存在' }));

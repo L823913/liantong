@@ -225,6 +225,11 @@ h1,h2,h3,h4{line-height:1.3}
 .wiz-foot{display:flex;justify-content:space-between;margin-top:22px}
 
 /* ============ 候选卡片 ============ */
+.sup-search{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.sup-search input{flex:1;max-width:460px;border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;font-size:14px;background:#fff}
+.sup-search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-wash);outline:none}
+.sup-search .cnt{font-size:12.5px;color:var(--ink3)}
+.sup-search .clear{border:0;background:none;color:var(--blue);font-size:12.5px;cursor:pointer;display:none}
 .match-bar{display:flex;align-items:center;gap:26px;background:var(--blue-deep);color:#fff;border-radius:var(--r);padding:16px 22px;margin-bottom:20px;flex-wrap:wrap}
 .match-bar .mb-item b{font-family:var(--mono);font-size:20px;font-weight:600;display:block;line-height:1.2}
 .match-bar .mb-item span{font-size:12px;color:#8FB4DE}
@@ -927,6 +932,11 @@ body:not(.authed) .topbar{display:none}
         <div><h2>候选供应商</h2><div class="sub">需求单 <span class="mono">RFQ-2026-0092</span> · 高速板对板连接器定制 · 需求量 50,000 件</div></div>
         <span class="doc-no">候选池生成于 2026-10-12 14:32（提交后 22 秒）</span>
       </div>
+      <div class="sup-search">
+        <input type="text" id="supSearchInput" placeholder="🔍 搜索企业：名称 / 工艺 / 材料 / 认证（如：精连、注塑、LCP、UL、东莞）" oninput="searchSup(this.value)">
+        <button class="clear" id="supSearchClear" onclick="clearSupSearch()">✕ 清空</button>
+        <span class="cnt" id="supSearchCnt"></span>
+      </div>
       <div class="match-bar">
         <div class="mb-item"><b>9</b><span>匹配候选（家）</span></div>
         <div class="mb-item"><b>6</b><span>已应标</span></div>
@@ -1318,7 +1328,7 @@ const PARAM_ROWS = [
   ['额定电流 ≥ 3A（硬性）','current'],['插拔寿命 ≥ 5,000 次（硬性）','life'],
   ['工作温度 -40~+125℃（硬性）','temp'],['接触电阻 ≤ 30mΩ（可协商）','res'],
 ];
-const state = { role:'buyer', view:'home', sort:'score', compare:new Set(), shortlist:new Set(['S1','S2']), detailId:null, catKey:'connector', chats:{}, activeChat:null, entProfile:null, entTab:'basic' };
+const state = { role:'buyer', view:'home', sort:'score', compare:new Set(), shortlist:new Set(['S1','S2']), detailId:null, catKey:'connector', chats:{}, activeChat:null, entProfile:null, entTab:'basic', searchKey:'' };
 
 /* ================= 路由 ================= */
 const TOPNAV = {
@@ -1506,13 +1516,36 @@ function statusTag(s){
   const m={'已应标':'tag-ok','待响应':'tag-warn','已放弃':'tag-gray'};
   return `<span class="tag ${m[s]}">${s}</span>`;
 }
+function searchSup(v){
+  state.searchKey = (v || '').trim();
+  document.getElementById('supSearchClear').style.display = state.searchKey ? '' : 'none';
+  renderSupList();
+}
+function clearSupSearch(){
+  document.getElementById('supSearchInput').value = '';
+  searchSup('');
+}
 function renderSupList(){
-  const arr=[...SUPPLIERS].sort((a,b)=>{
+  let arr=[...SUPPLIERS];
+  /* 企业搜索：名称 / 工艺 / 材料 / 认证 / 地区 模糊匹配 */
+  const k = (state.searchKey || '').toLowerCase();
+  if(k){
+    arr = arr.filter(s => [s.name, s.crafts, s.materials, s.region, s.certs.join(' ')].join(' ').toLowerCase().includes(k));
+  }
+  arr.sort((a,b)=>{
     if(state.sort==='price') return (a.price||99)-(b.price||99);
     if(state.sort==='credit') return b.credit-a.credit;
     if(state.sort==='lead') return a.leadDays-b.leadDays;
     return b.score-a.score;
   });
+  /* 计数与空状态 */
+  const cnt = document.getElementById('supSearchCnt');
+  if(cnt) cnt.textContent = k ? `筛选出 ${arr.length} / ${SUPPLIERS.length} 家` : `共 ${SUPPLIERS.length} 家候选`;
+  if(!arr.length){
+    document.getElementById('supList').innerHTML = `<div class="empty">未找到匹配「${state.searchKey}」的供应商<br><span style="font-size:12px">换个关键词试试，或清空搜索查看全部候选</span></div>`;
+    document.getElementById('cmpCount').textContent = state.compare.size;
+    return;
+  }
   document.getElementById('supList').innerHTML = arr.map(s=>`
   <div class="sup-card ${state.shortlist.has(s.id)?'shortlisted':''}">
     <div class="score-ring">${ringSvg(s.score)}<div class="sv"><div><b>${s.score}</b><br><span>匹配度</span></div></div></div>

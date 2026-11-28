@@ -12,6 +12,7 @@ dist/
 # 工具残留临时文件
 *.tmp.*
 *.tmp
+~$*
 sed??????
 .claude/
 
